@@ -28,7 +28,7 @@ docker compose exec -T -e ENABLE_DEMO_SEED=1 -e DEMO_PASSWORD backend python -m 
 
 ### Windows PowerShell · Docker-сыз
 
-[Python 3.11](https://www.python.org/downloads/) және [Node.js 24 LTS](https://nodejs.org/) орнатыңыз. Python орнатқышында **Add Python to PATH** жалаушасын белгілеңіз. PowerShell-ді қайта ашып, репозиторий бумасында орындаңыз:
+[Python 3.11 немесе жаңарақ нұсқасын](https://www.python.org/downloads/) және [Node.js 24 LTS](https://nodejs.org/) орнатыңыз. Python орнатқышында **Add Python to PATH** жалаушасын белгілеңіз. PowerShell-ді қайта ашып, репозиторий бумасында орындаңыз:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Sport.ps1

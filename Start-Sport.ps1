@@ -24,20 +24,46 @@ if (-not $node -or -not $npm) { throw 'Install Node.js 24 LTS from https://nodej
 $nodeVersion = [version](& $node.Source -p 'process.versions.node')
 if ($nodeVersion.Major -lt 24) { throw 'Install Node.js 24 LTS and reopen PowerShell.' }
 
+function Test-CompatiblePython($Command, [string[]]$Arguments) {
+    # A Windows launcher can be installed even when its requested Python is missing.
+    $ErrorActionPreference = 'Continue'
+    $PSNativeCommandUseErrorActionPreference = $false
+    & $Command @Arguments -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>$null | Out-Null
+    return $LASTEXITCODE -eq 0
+}
+
 $venv = Join-Path $backend '.venv'
 $python = Join-Path $venv $(if ($windowsHost) { 'Scripts/python.exe' } else { 'bin/python' })
 if (-not (Test-Path $python)) {
-    $launcher = Get-Command py -ErrorAction SilentlyContinue
+    $basePython = $null
+    $pythonArgs = @()
+    $launcher = Get-Command py -CommandType Application -ErrorAction SilentlyContinue
     if ($windowsHost -and $launcher) {
-        Invoke-Checked $launcher.Source @('-3.11', '-m', 'venv', $venv)
-    } else {
-        $basePython = Get-Command python -ErrorAction SilentlyContinue
-        if (-not $basePython) { $basePython = Get-Command python3 -ErrorAction SilentlyContinue }
-        if (-not $basePython) { throw 'Install Python 3.11 from https://www.python.org/downloads/ and reopen PowerShell.' }
-        Invoke-Checked $basePython.Source @('-m', 'venv', $venv)
+        foreach ($selector in @('-3.11', '-3')) {
+            if (Test-CompatiblePython $launcher.Source @($selector)) {
+                $basePython = $launcher.Source
+                $pythonArgs = @($selector)
+                break
+            }
+        }
     }
+    if (-not $basePython) {
+        foreach ($candidate in Get-Command python, python3 -CommandType Application -All -ErrorAction SilentlyContinue) {
+            if ($windowsHost -and $candidate.Source -match '[\\/]Microsoft[\\/]WindowsApps[\\/](python|python3)\.exe$') { continue }
+            if (Test-CompatiblePython $candidate.Source @()) {
+                $basePython = $candidate.Source
+                break
+            }
+        }
+    }
+    if (-not $basePython) {
+        throw 'Python 3.11 or newer was not found. Install Python from https://www.python.org/downloads/, enable Add Python to PATH, then reopen PowerShell and run Start-Sport.ps1 again.'
+    }
+    Invoke-Checked $basePython ($pythonArgs + @('-m', 'venv', $venv))
 }
-Invoke-Checked $python @('-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)')
+if (-not (Test-CompatiblePython $python @())) {
+    throw 'The existing backend/.venv cannot run Python 3.11 or newer. Rename backend/.venv and run Start-Sport.ps1 again.'
+}
 
 foreach ($port in @($WebPort, $ApiPort)) {
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
