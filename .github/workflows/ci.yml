@@ -1,0 +1,76 @@
+name: Project checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sport
+          POSTGRES_DB: sport_test
+          POSTGRES_PASSWORD: ci-ephemeral-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sport -d sport_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://sport:ci-ephemeral-only@127.0.0.1:5432/sport_test
+      SPORT_TEST_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend lint and tests
+        working-directory: backend
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check .
+          alembic upgrade head
+          alembic check
+          pytest --junitxml=test-results.xml
+      - name: Frontend lint, unit test and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run test
+          npm run build
+      - name: Dependency audit
+        run: |
+          pip-audit -r backend/requirements.txt
+          npm --prefix frontend audit --audit-level=high
+      - name: Start Compose demo
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "DEMO_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - name: Docker build and compose integration
+        run: |
+          docker compose up --build --wait
+          docker compose exec -T -e ENABLE_DEMO_SEED=1 -e DEMO_PASSWORD backend python -m app.seed
+          curl -fsS http://127.0.0.1:8080/api/health
+      - name: Playwright
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-evidence
+          path: |
+            backend/test-results.xml
+            frontend/playwright-report/
