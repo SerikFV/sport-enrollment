@@ -6,6 +6,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
 
 
+class Role(Base):
+    __tablename__ = "roles"
+    name: Mapped[str] = mapped_column(String(16), primary_key=True)
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (CheckConstraint("role IN ('student','admin','coach')"),)
@@ -13,7 +18,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(100))
     password: Mapped[str]
-    role: Mapped[str]
+    role: Mapped[str] = mapped_column(ForeignKey("roles.name"))
 
 
 class Login(Base):

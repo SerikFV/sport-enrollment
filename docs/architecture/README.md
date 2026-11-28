@@ -4,6 +4,7 @@ React бір origin арқылы FastAPI REST API-іне жүгінеді. FastA
 
 ```mermaid
 erDiagram
+    ROLES ||--o{ USERS : grants
     USERS ||--o{ SESSIONS : authenticates
     USERS ||--o{ GROUPS : coaches
     SPORTS ||--o{ GROUPS : contains

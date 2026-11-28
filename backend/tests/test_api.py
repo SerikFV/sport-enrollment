@@ -20,7 +20,7 @@ def client():
         pytest.fail("Set SPORT_TEST_DB=1 only for a disposable migrated PostgreSQL database.")
     if engine.url.database != "sport_test":
         pytest.fail("Integration tests require the dedicated sport_test database.")
-    tables = ", ".join(table.name for table in m.Base.metadata.sorted_tables)
+    tables = ", ".join(table.name for table in m.Base.metadata.sorted_tables if table.name != "roles")
     with engine.begin() as connection:
         connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     with Session.begin() as db:
