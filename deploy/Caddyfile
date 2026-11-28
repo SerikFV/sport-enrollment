@@ -1,4 +1,4 @@
 {$SPORT_DOMAIN} {
-    header Strict-Transport-Security "max-age=31536000"
-    reverse_proxy frontend:80
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy frontend:80
 }
