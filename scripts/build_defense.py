@@ -1,0 +1,70 @@
+"""Build the Kazakh defense deck and Word speaking notes."""
+from pathlib import Path
+
+from docx import Document
+from docx.shared import Pt, RGBColor as WordColor
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.util import Inches, Pt as SlidePt
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = ROOT / "reports/final"
+PAGES = [
+    ("Спорт", ["Студенттерді спорт секцияларына онлайн тіркеу", "Файзуллаев Серик · 15 минуттық қорғау"], "README.md"),
+    ("Мәселе және KPI", ["Өтініш, орын саны және қатысу есебі бір жүйеде", "Мақсат: өтініш өңдеу аптасына 6 сағаттан 1 сағатқа", "Кафедрадағы бастапқы және нақты өлшемдер күтілуде"], "docs/portfolio/INITIATION.md"),
+    ("Бизнес-кейс", ["3 жылдық TCO: 360 000 ₸", "Болжамды ROI: 350%", "Нақты шығын мен жұмыс уақыты тіркелмеген"], "reports/final/finance-scenarios.json"),
+    ("Архитектура және рөлдер", ["React → FastAPI → PostgreSQL", "Студент, әкімші және жаттықтырушы", "Қатар қабылданатын өтініштер топ жолын құлыптайды"], "docs/architecture/README.md"),
+    ("MVP көрсетілімі", ["Студент: үстел теннисіне өтініш", "Әкімші: себеп жазып, өтінішті қабылдау", "Студент: хабарлама мен өз кестесі"], "docs/portfolio/DEFENSE.md"),
+    ("Сапа дәлелі", ["Pytest: 3 өтті · RTL: 1 өтті · Playwright: 1 өтті", "Соңғы орынға екі сұрау: 200 және 409", "Жергілікті каталог: 100 сұрау, 8 worker, p95 92.44 мс"], "docs/portfolio/VERIFICATION.md; reports/final/catalog-load.json"),
+    ("Жоспар, спринт және DORA", ["15 апта, үш жоспарланған релиз", "Projects журналынсыз WIP, throughput және cycle time расталмады", "Өндірістік релиз дерегі жоқ, DORA есептелмеді"], "docs/portfolio/DELIVERY.md; docs/portfolio/OPERATIONS.md"),
+    ("Тәуекел және бюджет", ["Бюджет жоспары: бірінші жыл 240 000 ₸", "Бюджет фактісі мен сыртқы UAT күтілуде", "Жеке дерек: backend рөл тексеруі және демо деректері"], "docs/finance/PLAN.md; docs/security/THREATS.md"),
+    ("AI шешімі · NO-GO", ["Тарихи TF-IDF: 80% accuracy, 90% қабылдау шегі", "Кандидат деректерде keyword baseline: 27/30", "Адам бекіткен эталон және жаңа LLM нәтижесі күтілуде"], "docs/adr/ADR-002-ai-classification.md"),
+    ("Қорытынды және сабақтар", ["Қатар сұрауларды нақты PostgreSQL-де тексеру", "Әр спринтте оқиға деректері мен шығынды сақтау", "Келесі меже: кафедра демосы, UAT және KPI өлшеу"], "docs/portfolio/DEFENSE.md"),
+]
+
+deck = Presentation()
+deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
+
+
+def textbox(slide, value, x, y, w, h, size, color, bold=False):
+    shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    shape.text_frame.word_wrap = True
+    paragraph = shape.text_frame.paragraphs[0]
+    run = paragraph.add_run()
+    run.text = value
+    run.font.name = "Aptos"
+    run.font.size = SlidePt(size)
+    run.font.bold = bold
+    run.font.color.rgb = RGBColor.from_string(color)
+
+
+for index, (title, lines, source) in enumerate(PAGES, 1):
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = RGBColor.from_string("14392A")
+    textbox(slide, title, .75, .8, 11.8, 1.2, 38, "D4F98A", True)
+    for line_num, line in enumerate(lines):
+        textbox(slide, line, .8, 2.15 + line_num * 1.03, 11.7, .95, 23, "FFFFFF")
+    textbox(slide, f"{index:02d}  ·  {source}", .8, 6.75, 11.8, .45, 11, "CBE1D1")
+deck.save(TARGET / "sport-defense.pptx")
+
+notes = Document()
+for style in ["Normal", "Title", "Heading 1", "Heading 2"]:
+    font = notes.styles[style].font
+    font.name = "Times New Roman"
+    font.size = Pt(14)
+    font.color.rgb = WordColor(0, 0, 0)
+
+for line in (ROOT / "docs/portfolio/DEFENSE.md").read_text(encoding="utf-8").splitlines():
+    if not line.strip() or line.startswith("|---"):
+        continue
+    if line.startswith("# "):
+        notes.add_heading(line[2:], 0)
+    elif line.startswith("|"):
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if cells[0] != "Минут":
+            notes.add_heading(" · ".join(cells[:2]), 1)
+            notes.add_paragraph(cells[2])
+    else:
+        notes.add_paragraph(line.replace("**", ""))
+notes.save(TARGET / "sport-defense-notes.docx")

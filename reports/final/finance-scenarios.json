@@ -1,0 +1,82 @@
+{
+  "currency": "KZT",
+  "basis": "assumption",
+  "base": [
+    {
+      "year": 1,
+      "annual_cost": 240000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 240000,
+      "cumulative_net": 300000,
+      "cumulative_roi_pct": 125.0
+    },
+    {
+      "year": 2,
+      "annual_cost": 60000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 300000,
+      "cumulative_net": 780000,
+      "cumulative_roi_pct": 260.0
+    },
+    {
+      "year": 3,
+      "annual_cost": 60000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 360000,
+      "cumulative_net": 1260000,
+      "cumulative_roi_pct": 350.0
+    }
+  ],
+  "cost_plus_30_pct": [
+    {
+      "year": 1,
+      "annual_cost": 312000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 312000,
+      "cumulative_net": 228000,
+      "cumulative_roi_pct": 73.08
+    },
+    {
+      "year": 2,
+      "annual_cost": 78000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 390000,
+      "cumulative_net": 690000,
+      "cumulative_roi_pct": 176.92
+    },
+    {
+      "year": 3,
+      "annual_cost": 78000,
+      "annual_benefit": 540000,
+      "cumulative_tco": 468000,
+      "cumulative_net": 1152000,
+      "cumulative_roi_pct": 246.15
+    }
+  ],
+  "benefit_minus_50_pct": [
+    {
+      "year": 1,
+      "annual_cost": 240000,
+      "annual_benefit": 270000,
+      "cumulative_tco": 240000,
+      "cumulative_net": 30000,
+      "cumulative_roi_pct": 12.5
+    },
+    {
+      "year": 2,
+      "annual_cost": 60000,
+      "annual_benefit": 270000,
+      "cumulative_tco": 300000,
+      "cumulative_net": 240000,
+      "cumulative_roi_pct": 80.0
+    },
+    {
+      "year": 3,
+      "annual_cost": 60000,
+      "annual_benefit": 270000,
+      "cumulative_tco": 360000,
+      "cumulative_net": 450000,
+      "cumulative_roi_pct": 125.0
+    }
+  ]
+}
