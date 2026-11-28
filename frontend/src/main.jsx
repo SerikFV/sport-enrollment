@@ -1,0 +1,268 @@
+import { useCallback, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { api } from './api'
+import './style.css'
+
+const days = ['Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма', 'Сенбі', 'Жексенбі']
+const statuses = { pending: 'Қаралуда', accepted: 'Қабылданды', rejected: 'Бас тартылды' }
+const roles = { student: 'Студент', admin: 'Әкімші', coach: 'Жаттықтырушы' }
+const tabs = {
+  student: { catalog: 'Секциялар', requests: 'Өтініштерім', schedule: 'Кесте', attendance: 'Қатысуым',
+    notifications: 'Хабарламалар' },
+  coach: { catalog: 'Топтарым', requests: 'Студенттер', schedule: 'Кесте', attendance: 'Қатысу' },
+  admin: { catalog: 'Секциялар мен топтар', requests: 'Өтініштер', schedule: 'Кесте', attendance: 'Қатысу' },
+}
+const processes = {
+  sports: { name: 'Атауы', description: 'Сипаттама' },
+  groups: { name: 'Топ атауы', sport_id: 'Секция', coach_id: 'Жаттықтырушы', capacity: 'Орын саны' },
+  schedules: { group_id: 'Топ', weekday: 'Апта күні', starts: 'Басталуы', ends: 'Аяқталуы', venue: 'Зал' },
+}
+
+function Brand() {
+  return <div className="brand"><span aria-hidden="true">S</span> СПОРТ</div>
+}
+
+export function Login({ onLogin }) {
+  const [register, setRegister] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    const data = Object.fromEntries(new FormData(event.currentTarget))
+    const credentials = { email: data.email, password: data.password }
+    try {
+      if (register) await api('auth/register', { method: 'POST', data })
+      onLogin(await api('auth/login', { method: 'POST', data: credentials }))
+    } catch (exception) {
+      setError(exception.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <main className="login">
+    <section className="intro"><Brand /><h1>Спорт секциясына<br /> онлайн жазылыңыз</h1>
+      <p>Секцияны таңдаңыз, өтініш беріңіз және жаттығу кестесін бір жерден қараңыз.</p></section>
+    <section className="panel auth"><h2>{register ? 'Студентті тіркеу' : 'Жүйеге кіру'}</h2>
+      <form onSubmit={submit}>
+        {register && <label>Аты-жөні<input name="name" required maxLength={100} autoComplete="name" /></label>}
+        <label>Email<input name="email" type="email" required autoComplete="username" /></label>
+        <label>Құпиясөз<input name="password" type="password" required minLength={12}
+          autoComplete={register ? 'new-password' : 'current-password'} /></label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button disabled={busy}>{busy ? 'Жүктелуде…' : register ? 'Тіркелу' : 'Кіру'}</button>
+      </form>
+      <button className="quiet" onClick={() => { setRegister(!register); setError('') }}>
+        {register ? 'Кіру бетіне оралу' : 'Студент ретінде тіркелу'}
+      </button>
+    </section>
+  </main>
+}
+
+function Empty() {
+  return <p className="muted">Деректер әзірге жоқ.</p>
+}
+
+function Table({ columns, rows }) {
+  if (!rows.length) return <Empty />
+  return <div className="table-wrap"><table><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}</tr></thead>
+    <tbody>{rows.map(({ id, values }) => <tr key={id}>{values.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
+  </table></div>
+}
+
+function Editor({ kind, row, data, run }) {
+  const [open, setOpen] = useState(false)
+  const options = {
+    sport_id: data.sports, coach_id: data.coaches, group_id: data.groups,
+    weekday: days.map((name, index) => ({ id: index + 1, name })),
+  }
+  if (!open) return <button className="quiet" onClick={() => setOpen(true)}>{row ? 'Өңдеу' : {
+    sports: 'Секция қосу', groups: 'Топ қосу', schedules: 'Жаттығу қосу',
+  }[kind]}</button>
+  async function submit(event) {
+    event.preventDefault()
+    const values = Object.fromEntries(new FormData(event.currentTarget))
+    for (const key of ['sport_id', 'coach_id', 'group_id', 'weekday', 'capacity']) {
+      if (key in values) values[key] = Number(values[key])
+    }
+    if (kind === 'groups') values.active = values.active === 'on'
+    if (await run(row ? `${kind}/${row.id}` : kind, row ? 'PUT' : 'POST', values)) setOpen(false)
+  }
+  return <form className="editor" onSubmit={submit}>
+    {Object.entries(processes[kind]).map(([field, label]) => <label key={field}>{label}
+      {options[field] ? <select name={field} required defaultValue={row?.[field] || ''}>
+        <option value="">Таңдаңыз</option>
+        {options[field].map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+      </select> : <input name={field} required defaultValue={row?.[field] || ''}
+        type={field === 'capacity' ? 'number' : ['starts', 'ends'].includes(field) ? 'time' : 'text'} />}
+    </label>)}
+    {kind === 'groups' && <label><input type="checkbox" name="active" defaultChecked={row?.active ?? true} /> Белсенді</label>}
+    <div className="actions"><button>Сақтау</button><button type="button" className="quiet" onClick={() => setOpen(false)}>Болдырмау</button></div>
+  </form>
+}
+
+function Decision({ id, run }) {
+  return <form className="decision" onSubmit={event => {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget, event.nativeEvent.submitter)
+    run(`enrollments/${id}`, 'PATCH', Object.fromEntries(values))
+  }}>
+    <label>Себебі<input name="reason" maxLength={500} required /></label>
+    <div className="actions"><button name="status" value="accepted">Қабылдау</button>
+      <button className="quiet" name="status" value="rejected">Бас тарту</button></div>
+  </form>
+}
+
+function Attendance({ data, student, run }) {
+  const [entry, setEntry] = useState('')
+  const entries = data.enrollments.filter(row => row.status === 'accepted')
+  const group = entries.find(row => row.id === Number(entry))?.group_id
+  return <>
+    {student && data.stats && <p>Қатысқан {data.stats.present} · Қатыспаған {data.stats.absent} ·
+      {data.stats.percentage === null ? ' пайыз есептелмеді' : ` ${data.stats.percentage}%`}</p>}
+    {!student && <form className="editor" onSubmit={event => {
+      event.preventDefault()
+      const values = Object.fromEntries(new FormData(event.currentTarget))
+      run('attendance', 'PUT', { ...values, enrollment_id: Number(values.enrollment_id),
+        schedule_id: Number(values.schedule_id), present: values.present === 'yes' })
+    }}>
+      <label>Студент<select required name="enrollment_id" value={entry} onChange={event => setEntry(event.target.value)}>
+        <option value="">Таңдаңыз</option>
+        {entries.map(row => <option value={row.id} key={row.id}>{row.student} · {row.group}</option>)}
+      </select></label>
+      <label>Жаттығу<select required name="schedule_id" key={group}>
+        <option value="">Таңдаңыз</option>
+        {data.schedules.filter(row => row.group_id === group).map(row => <option value={row.id} key={row.id}>
+          {days[row.weekday - 1]} · {row.starts.slice(0, 5)}
+        </option>)}
+      </select></label>
+      <label>Күні<input required type="date" name="day" /></label>
+      <label>Қатысу<select name="present"><option value="yes">Қатысты</option><option value="no">Қатыспады</option></select></label>
+      <button>Белгілеу</button>
+    </form>}
+    <Table columns={['Күні', 'Топ', 'Қатысу']} rows={data.attendance.map(row => ({
+      id: row.id, values: [row.day, data.enrollments.find(item => item.id === row.enrollment_id)?.group || '—',
+        row.present ? 'Қатысты' : 'Қатыспады'],
+    }))} />
+  </>
+}
+
+function Workspace({ auth, onLogout }) {
+  const { token, user } = auth
+  const admin = user.role === 'admin'
+  const student = user.role === 'student'
+  const [tab, setTab] = useState('catalog')
+  const [own, setOwn] = useState(false)
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(async () => {
+    const endpoints = { sports: 'sports', groups: 'groups', enrollments: 'enrollments', schedules: 'schedules',
+      attendance: 'attendance', notifications: 'notifications' }
+    if (admin) Object.assign(endpoints, { coaches: 'coaches', overview: 'admin/dashboard' })
+    if (student) Object.assign(endpoints, { ownSchedule: 'schedules?mine=true', stats: 'attendance/stats' })
+    const entries = await Promise.all(Object.entries(endpoints).map(async ([key, path]) => [key, await api(path, { token })]))
+    setData(Object.fromEntries(entries))
+  }, [token, admin, student])
+  useEffect(() => {
+    load().catch(exception => {
+      if (exception.status === 401) onLogout()
+      else setError(exception.message)
+    })
+  }, [load, onLogout])
+  async function run(path, method, body) {
+    setBusy(true)
+    setError('')
+    setFeedback('')
+    try {
+      await api(path, { token, method, data: body })
+      await load()
+      setFeedback('Өзгеріс сақталды.')
+      return true
+    } catch (exception) {
+      if (exception.status === 401) onLogout()
+      setError(exception.message)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <>
+    <header><div className="shell header"><Brand /><div className="header-user">
+      <span>{user.name} · {roles[user.role]}</span>
+      <button className="quiet" onClick={() => api('auth/logout', { token, method: 'POST' }).finally(onLogout)}>Шығу</button>
+    </div></div></header>
+    <main className="shell">
+      <nav aria-label="Бөлімдер">{Object.entries(tabs[user.role]).map(([key, label]) =>
+        <button key={key} aria-current={key === tab ? 'page' : undefined} onClick={() => {
+          setTab(key); setError(''); setFeedback('')
+        }}>{label}</button>)}</nav>
+      <h1>{tabs[user.role][tab]}</h1>
+      {error && <p role="alert" className="error">{error}</p>}
+      {feedback && <p role="status" className="success">{feedback}</p>}
+      {!data && !error && <p role="status">Жүктелуде…</p>}
+      {data && <fieldset disabled={busy}>
+        {tab === 'catalog' && <>
+          {admin && <div className="panel summary"><span>Топтар <strong>{data.overview.groups}</strong></span>
+            <span>Орындар <strong>{data.overview.occupied}/{data.overview.capacity}</strong></span>
+            <span>Қаралуда <strong>{data.overview.pending}</strong></span>
+            <Editor kind="sports" data={data} run={run} /><Editor kind="groups" data={data} run={run} />
+          </div>}
+          {admin && <Table columns={['Секция', 'Сипаттама', 'Әрекет']} rows={data.sports.map(row => ({
+            id: row.id, values: [row.name, row.description, <Editor kind="sports" row={row} data={data} run={run} />],
+          }))} />}
+          {!data.groups.length && <Empty />}
+          <div className="cards">{data.groups.map(row => {
+            const application = data.enrollments.find(item => item.sport === row.sport)
+            return <article className="panel card" key={row.id}>
+              <span className="tag">{row.sport}</span><h2>{row.name}</h2>
+              <p>{data.sports.find(sport => sport.id === row.sport_id)?.description}</p>
+              <p><strong>{row.coach}</strong></p>
+              {data.schedules.filter(slot => slot.group_id === row.id).map(slot => <p className="muted" key={slot.id}>
+                {days[slot.weekday - 1]} · {slot.starts.slice(0, 5)}–{slot.ends.slice(0, 5)} · {slot.venue}
+              </p>)}
+              <progress aria-label="Толықтық" max={row.capacity} value={row.occupied} />
+              <p>{row.occupied}/{row.capacity} · {row.available} бос орын{!row.active && ' · Жабық'}</p>
+              {student && <button disabled={!row.available || Boolean(application)}
+                onClick={() => run('enrollments', 'POST', { group_id: row.id })}>
+                {application ? statuses[application.status] : 'Өтініш беру'}
+              </button>}
+              {admin && <Editor kind="groups" row={row} data={data} run={run} />}
+            </article>
+          })}</div>
+        </>}
+        {tab === 'requests' && <Table columns={['Студент', 'Топ', 'Күйі', 'Себебі', ...(admin ? ['Әрекет'] : [])]}
+          rows={data.enrollments.map(row => ({ id: row.id, values: [row.student, row.group,
+            <span className="tag">{statuses[row.status]}</span>, row.reason || '—',
+            ...(admin ? [row.status === 'pending' ? <Decision id={row.id} run={run} /> : '—'] : [])],
+          }))} />}
+        {tab === 'schedule' && <>
+          {admin && <Editor kind="schedules" data={data} run={run} />}
+          {student && <label className="toggle"><input type="checkbox" checked={own}
+            onChange={event => setOwn(event.target.checked)} /> Тек өз топтарым</label>}
+          <Table columns={['Күн', 'Топ', 'Уақыт', 'Зал', 'Жаттықтырушы', ...(admin ? ['Әрекет'] : [])]}
+            rows={(own ? data.ownSchedule : data.schedules).map(row => ({
+              id: row.id, values: [days[row.weekday - 1], row.group,
+                `${row.starts.slice(0, 5)}–${row.ends.slice(0, 5)}`, row.venue, row.coach,
+                ...(admin ? [<Editor kind="schedules" row={row} data={data} run={run} />] : [])],
+            }))} />
+        </>}
+        {tab === 'attendance' && <Attendance data={data} student={student} run={run} />}
+        {tab === 'notifications' && (data.notifications.length
+          ? <ul className="messages">{data.notifications.map(row => <li className="panel" key={row.id}>{row.message}</li>)}</ul>
+          : <Empty />)}
+      </fieldset>}
+    </main>
+  </>
+}
+
+function App() {
+  const [auth, setAuth] = useState(null)
+  const logout = useCallback(() => setAuth(null), [])
+  return auth ? <Workspace auth={auth} onLogout={logout} /> : <Login onLogin={setAuth} />
+}
+
+const root = document.getElementById('root')
+if (root) createRoot(root).render(<App />)
