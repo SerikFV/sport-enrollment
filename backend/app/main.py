@@ -5,7 +5,9 @@ from typing import Annotated
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -20,6 +22,12 @@ Db = Annotated[Session, Depends(database)]
 bearer = HTTPBearer(auto_error=False)
 passwords = PasswordHasher()
 dummy = passwords.hash(token_urlsafe())
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError):
+    issues = [{"loc": item["loc"], "type": item["type"], "msg": item["msg"]} for item in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": issues})
 
 
 def now():

@@ -62,9 +62,11 @@ def test_registration_auth_and_invalidation(client):
     assert client.get("/api/health").json() == {"status": "ok"}
     assert client.get("/api/groups").status_code == 401
     assert client.get("/openapi.json").status_code == 200
-    assert client.post("/api/auth/register", json={
+    invalid = client.post("/api/auth/register", json={
         "email": "bad", "password": "short", "name": "", "role": "admin",
-    }).status_code == 422
+    })
+    assert invalid.status_code == 422
+    assert all("input" not in issue for issue in invalid.json()["detail"])
     student = sign_up(client, "student")
     assert client.post("/api/auth/login", json={
         "email": "student@example.test", "password": "incorrect-password",
