@@ -1,0 +1,75 @@
+{
+  "source": "git log b3251bd..d7560ca",
+  "commits": [
+    {
+      "sha": "d7560ca14e7194c25969556638b0e5aaa92c0d82",
+      "committed_at": "2026-11-28T16:56:08Z",
+      "subject": "fix: harden authentication and verify all portal roles"
+    },
+    {
+      "sha": "bb206e943f770721ef6b8ca22552eabf176b1b8f",
+      "committed_at": "2026-11-28T16:50:55Z",
+      "subject": "docs: audit feature branch and session readiness gaps"
+    },
+    {
+      "sha": "a649f55a3a2fb11a6464b912bf63306612789f9d",
+      "committed_at": "2026-11-28T16:28:12Z",
+      "subject": "feat: add username login, coach provisioning and account profiles"
+    },
+    {
+      "sha": "c7158c24647a431d20e2eec6783e29d5d94f089a",
+      "committed_at": "2026-11-28T16:03:58Z",
+      "subject": "fix: detect compatible Python when the Windows launcher lacks 3.11"
+    },
+    {
+      "sha": "fd575ab1ff9f271ae637e0ccd2189bd80be43d74",
+      "committed_at": "2026-11-28T15:54:33Z",
+      "subject": "feat: run the local demo with Windows PowerShell without Docker"
+    },
+    {
+      "sha": "8a3d3438259be165a2c0f7279f4b1182261dca29",
+      "committed_at": "2026-11-28T15:43:04Z",
+      "subject": "fix: omit submitted values from validation errors"
+    },
+    {
+      "sha": "2397b604303f3e4400fc49c6e6e44280f85c0e40",
+      "committed_at": "2026-11-28T15:42:41Z",
+      "subject": "docs: assemble Kazakh defense and fifteen-lab portfolio"
+    },
+    {
+      "sha": "e18bf7fb038a67b2a8223a36caa435a05d025e25",
+      "committed_at": "2026-11-28T15:42:40Z",
+      "subject": "feat: add management dashboard and reproducible evidence tooling"
+    },
+    {
+      "sha": "daf0a9a8aecee63ec018f78f79935a3c143fefdc",
+      "committed_at": "2026-11-28T15:41:39Z",
+      "subject": "feat: persist the supported role catalog"
+    },
+    {
+      "sha": "e8349a8b5302348ffab719641a5dbe1b90460c22",
+      "committed_at": "2026-11-28T15:37:19Z",
+      "subject": "fix: secure dependencies and support verified cloud container builds"
+    },
+    {
+      "sha": "29657e64f79d9f981a5cc755828420d9d9742717",
+      "committed_at": "2026-11-28T15:33:35Z",
+      "subject": "test: verify enrollment rules and automate build and browser checks"
+    },
+    {
+      "sha": "89b8698f665e7325e4e86ceea2003954e3514ba2",
+      "committed_at": "2026-11-28T15:31:40Z",
+      "subject": "feat: build Kazakh student and staff workspaces"
+    },
+    {
+      "sha": "f62406c11160fb20ce847396e625206b5bae25e6",
+      "committed_at": "2026-11-28T15:31:29Z",
+      "subject": "feat: implement authenticated PostgreSQL sports API"
+    },
+    {
+      "sha": "51c3e0142a678ea20841e9a37b53eb817948b64e",
+      "committed_at": "2026-11-28T15:26:23Z",
+      "subject": "docs: audit repository and map course requirements"
+    }
+  ]
+}

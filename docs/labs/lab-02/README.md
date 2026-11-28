@@ -1,5 +1,17 @@
 # 2-ЗЖ · Жеткізу моделі
 
-Hybrid және баламалар ADR-де. Projects күйін растау және реттеу қажет.
+## Мақсат
 
-[Жоба дәлелі](../../adr/ADR-001-delivery-model.md) · [Қабылдау картасы](../../requirements/COURSE_REQUIREMENTS.md)
+Курсқа сай жеткізу тәсілін таңдау және ізін сақтау.
+
+## Құрал және орындалуы
+
+Waterfall, Scrum және Hybrid салыстырылды. Межелерді алдын ала белгілеп, Auth/DB, UI, CI кезеңдерін feature commits арқылы итерациямен іске асырдық.
+
+## Нәтиже және ашық шарт
+
+ADR-001 бейімделген Hybrid ережесін сақтайды. Git тарихы бар. Projects 404, Issues API 403. Тақта күйі, нақты issue сәйкестігі расталмады.
+
+## Дәлелдер
+
+[ADR-001](../../adr/ADR-001-delivery-model.md) · [Commit дәлелі](../../../reports/final/commit-evidence.json)

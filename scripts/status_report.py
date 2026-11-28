@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from datetime import UTC, date, datetime, time, timedelta
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -26,9 +27,11 @@ def collect(resource, params, token):
     raise RuntimeError("GitHub page limit reached; report would be incomplete.")
 
 
-def facts(repository, branch, period_end, token):
+def facts(repository, branch, period_end, token, period_start=None):
     end = datetime.combine(period_end, time.min, UTC)
-    start = end - timedelta(days=7)
+    start = datetime.combine(period_start, time.min, UTC) if period_start else end - timedelta(days=7)
+    if start >= end:
+        raise ValueError("The report end must follow its start.")
     start_iso, end_iso = start.isoformat(), end.isoformat()
 
     def within(value):
@@ -43,7 +46,7 @@ def facts(repository, branch, period_end, token):
         "opened": [row["number"] for row in issues if within(row["created_at"])],
         "closed": [row["number"] for row in issues if within(row["closed_at"])],
         "commits": [row["sha"] for row in commits],
-        "risk_flags": [row["number"] for row in issues if row["state"] == "open"
+        "risk_flags": [row["number"] for row in issues if row["state"] == "open" and within(row["updated_at"])
                        and {"blocked", "risk"}.intersection(label["name"].lower() for label in row["labels"])],
     }
 
@@ -63,11 +66,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", default="SerikFV/sport-enrollment")
     parser.add_argument("--branch", default="main")
+    parser.add_argument("--start", type=date.fromisoformat)
     parser.add_argument("--end", type=date.fromisoformat, default=datetime.now(UTC).date())
     parser.add_argument("--output", default="reports/final/status")
     args = parser.parse_args()
-    data = facts(args.repository, args.branch, args.end, os.environ.get("GITHUB_TOKEN"))
-    from pathlib import Path
+    data = facts(args.repository, args.branch, args.end, os.environ.get("GITHUB_TOKEN"), args.start)
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.with_suffix(".json").write_text(json.dumps(data, indent=2), encoding="utf-8")

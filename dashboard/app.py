@@ -1,12 +1,32 @@
+import csv
 import json
 import sys
+from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 import streamlit as st
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from scripts.finance import forecast  # noqa: E402
+from scripts.finance import forecast, monthly_plan  # noqa: E402
+
+NO_DATA = "Деректер жоқ"
+
+
+def report(name):
+    path = root / "reports/final" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def csv_rows(path):
+    with path.open(encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(source))
+
+
+def display(value):
+    return NO_DATA if value is None else str(value)
+
 
 data = json.loads((root / "dashboard/progress.json").read_text(encoding="utf-8"))
 st.set_page_config(page_title="Спорт · Жоба барысы", layout="wide")
@@ -14,24 +34,63 @@ st.title("Спорт · Жоба барысы")
 st.write("MVP жұмыс тармағында. Пән бойынша толық қабылдау үшін бастапқы материалдар мен нақты деректер қажет.")
 st.subheader("Межелер")
 st.table([{"Меже": name, "Күйі": status} for name, status in data["milestones"]])
-status = root / "reports/final/status.json"
-st.subheader("GitHub Issues және спринт")
-if status.is_file():
-    facts = json.loads(status.read_text(encoding="utf-8"))
+
+st.subheader("GitHub Issues және коммиттер")
+facts = report("status")
+if facts:
     st.write(f'{facts["start_utc"]} → {facts["end_utc_exclusive"]}')
     st.write({"Ашылған": len(facts["opened"]), "Жабылған": len(facts["closed"]), "Коммиттер": len(facts["commits"])})
+    st.dataframe([{"Commit SHA": item} for item in facts["commits"]], hide_index=True)
 else:
-    st.info("GitHub API есебі жүктелмеген.")
-st.write("Throughput, cycle time, WIP, CFD: Projects оқиғалары жоқ.")
+    st.info("GitHub Issues API есебі жүктелмеген.")
+    history = report("commit-evidence")
+    if history:
+        st.caption(history["source"])
+        st.dataframe(history["commits"], hide_index=True)
+
+st.subheader("Спринт метрикалары")
+sprints = report("sprints")
+if sprints:
+    for row in sprints["sprints"]:
+        st.write(f'{row["start_utc"]} → {row["end_utc_exclusive"]}')
+        st.write({"Throughput": row["throughput"], "WIP": row["wip_at_end"],
+                  "Cycle time (сағат, медиана)": display(row["cycle_time_hours_median"]),
+                  "Cycle time дерек саны": row["cycle_time_sample_size"]})
+        st.bar_chart(row["cfd"], x="day", y=["Backlog", "Ready", "In Progress", "Review", "Done"], stack=True)
+else:
+    st.info("Throughput, WIP, cycle time және CFD үшін Projects оқиғалары жүктелмеген.")
+
 st.subheader("Мерзім симуляциясы")
-simulation = json.loads((root / "reports/final/schedule-simulation.json").read_text(encoding="utf-8"))
+simulation = report("schedule-simulation")
 st.write(f'Синтетикалық сценарий · P50 {simulation["p50_weeks"]} апта · P85 {simulation["p85_weeks"]} апта')
 st.bar_chart([{"Апта": int(week), "Саны": count} for week, count in simulation["histogram"].items()], x="Апта", y="Саны")
+
 st.subheader("DORA")
-st.table([{"Көрсеткіш": item, "Мәні": "Деректер жоқ"} for item in
-          ["Deploy жиілігі", "Коммиттен deploy-ға дейін", "Ақаулы deploy үлесі", "Қалпына келтіру уақыты"]])
+dora = report("dora") or {}
+st.table([{"Көрсеткіш": name, "Мәні": display(dora.get(key))} for name, key in [
+    ("Deploy / апта", "deployments_per_week"), ("Lead time, сағат", "lead_time_hours_median"),
+    ("Ақаулы deploy, %", "change_failure_rate_pct"), ("Қалпына келтіру, сағат", "time_to_restore_hours_median"),
+]])
+
 st.subheader("Бюджет, теңге")
-st.table([{"Жыл": row["year"], "Жоспар": row["annual_cost"], "Нақты": "Деректер жоқ"} for row in forecast()])
+actual_path = root / "reports/final/actual-costs.csv"
+actual = defaultdict(Decimal)
+if actual_path.is_file():
+    for row in csv_rows(actual_path):
+        actual[int(row["month"])] += Decimal(row["amount_kzt"])
+st.table([{"Ай": row["month"], "Жоспар": row["planned_kzt"],
+           "Тіркелген нақты": display(actual.get(row["month"]))} for row in monthly_plan()])
+st.write(f'Үш жылдық болжамды TCO — {forecast()[-1]["cumulative_tco"]:,} ₸.')
+
+st.subheader("WSJF")
+scores = []
+for item in csv_rows(root / "dashboard/wsjf.csv"):
+    delay = sum(int(item[key]) for key in ("value", "urgency", "risk_reduction"))
+    size = int(item["size"])
+    scores.append({"Бастама": item["initiative"], "Cost of Delay": delay, "Job Size": size,
+                   "WSJF": round(delay / size, 2)})
+st.table(sorted(scores, key=lambda row: row["WSJF"], reverse=True))
+
 st.subheader("Тәуекелдер")
 st.table([{"ID": key, "Қауіп": risk, "Жауап": action} for key, risk, action in data["risks"]])
 st.subheader("Тәуелділіктер")

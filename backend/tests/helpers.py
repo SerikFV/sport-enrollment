@@ -26,4 +26,3 @@ def setup_group(client, capacity=1):
     group = client.post("/api/groups", headers=admin, json=payload)
     assert group.status_code == 201, group.text
     return admin, group.json()["id"], payload
-

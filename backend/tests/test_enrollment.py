@@ -50,4 +50,3 @@ def test_group_capacity_and_final_decisions(client):
     changed = client.put(f"/api/groups/{group_id}", headers=admin, json={**payload, "capacity": 3})
     assert changed.json()["available"] == 1
     assert "қабылданбады" in client.get("/api/notifications", headers=students[-1]).json()[0]["message"]
-

@@ -27,3 +27,8 @@ if __name__ == "__main__":
     print(json.dumps({"currency": "KZT", "basis": "assumption",
                       "base": forecast(), "cost_plus_30_pct": forecast(1.3),
                       "benefit_minus_50_pct": forecast(benefit_multiplier=0.5)}, indent=2))
+
+
+def monthly_plan():
+    return [{"month": n, "planned_kzt": MONTHLY_OPERATION + (IMPLEMENTATION if n == 1 else 0)}
+            for n in range(1, 13)]

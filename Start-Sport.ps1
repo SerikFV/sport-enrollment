@@ -115,7 +115,7 @@ try {
 
     Write-Host "Open http://127.0.0.1:$WebPort"
     Write-Host 'Demo accounts: student1@example.test, admin@example.test, coach@example.test'
-    Write-Host "Local demo password: $env:DEMO_PASSWORD"
+    Write-Host 'In a separate PowerShell window in the project folder, run Get-Content .\backend\.sport-local\demo-password.txt'
     Write-Host 'Press Ctrl+C to stop.'
     Invoke-Checked $node.Source @('node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', "$WebPort", '--strictPort')
 } finally {

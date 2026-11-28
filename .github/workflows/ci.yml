@@ -57,14 +57,20 @@ jobs:
           npm run lint
           npm run test
           npm run build
+      - name: Portfolio calculation checks
+        run: python -m unittest discover -s scripts -v
       - name: Dependency audit
         run: |
           pip-audit -r backend/requirements.txt
           npm --prefix frontend audit --audit-level=high
       - name: Start Compose demo
         run: |
-          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
-          echo "DEMO_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          postgres_password=$(openssl rand -hex 24)
+          demo_password=$(openssl rand -hex 24)
+          echo "::add-mask::$postgres_password"
+          echo "::add-mask::$demo_password"
+          echo "POSTGRES_PASSWORD=$postgres_password" >> "$GITHUB_ENV"
+          echo "DEMO_PASSWORD=$demo_password" >> "$GITHUB_ENV"
       - name: Docker build and compose integration
         run: |
           docker compose up --build --wait

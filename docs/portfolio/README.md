@@ -1,6 +1,6 @@
 # Қорытынды портфолио
 
-[Талаптар](../requirements/COURSE_REQUIREMENTS.md) · [Аудит](../audit/INITIAL_AUDIT.md) · [Бірізділік](../audit/CONSISTENCY_REPORT.md) · [Қорғау](DEFENSE.md) · [Өзін-өзі тексеру](VERIFICATION.md) · [Бір беттік статус](STATUS.md) · [PowerPoint](../../reports/final/sport-defense.pptx) · [Word мәтіні](../../reports/final/sport-defense-notes.docx)
+[Қорытынды портфолио](FINAL_PORTFOLIO.md) · [Қабылдау](FINAL_ACCEPTANCE.md) · [Алынған сабақтар](LESSONS_LEARNED.md) · [Талаптар](../requirements/COURSE_REQUIREMENTS.md) · [Аудит](../audit/INITIAL_AUDIT.md) · [Бірізділік](../audit/CONSISTENCY_REPORT.md) · [Қорғау](DEFENSE.md) · [Өзін-өзі тексеру](VERIFICATION.md) · [Бір беттік статус](STATUS.md) · [PowerPoint](../../reports/final/sport-defense-task2.pptx) · [Word мәтіні](../../reports/final/sport-defense-notes-task2.docx)
 
 | ЗЖ | Нәтиже және ашық қабылдау шарты |
 |---|---|

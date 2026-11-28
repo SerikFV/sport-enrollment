@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
+from time import perf_counter
 from urllib.request import Request, urlopen
 
 CLASSES = ("enrollment", "schedule", "group", "attendance", "notification", "other")
@@ -56,7 +57,12 @@ def score(rows):
                           "recall": tp / (tp + fn) if tp + fn else 0,
                           "f1": 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0}
     accuracy = sum(row["label"] == row["prediction"] for row in rows) / len(rows)
-    return {"accuracy": accuracy, "macro_f1": sum(m["f1"] for m in metrics.values()) / len(CLASSES),
+    matrix = {actual: {
+        predicted: sum(row["label"] == actual and (
+            row["prediction"] if row["prediction"] in CLASSES else "invalid") == predicted for row in rows)
+        for predicted in (*CLASSES, "invalid")
+    } for actual in CLASSES}
+    return {"confusion_matrix": matrix, "accuracy": accuracy, "macro_f1": sum(m["f1"] for m in metrics.values()) / len(CLASSES),
             "classes": metrics, "errors": [row for row in rows if row["label"] != row["prediction"]]}
 
 
@@ -66,6 +72,10 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=["baseline", "zero", "few"], default="baseline")
     parser.add_argument("--model")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--approved-labels", action="store_true",
+                        help="Record that a human has actually reviewed this dataset.")
+    parser.add_argument("--electricity-kzt-per-kwh", type=float)
+    parser.add_argument("--average-watts", type=float)
     args = parser.parse_args()
     if args.mode != "baseline" and not args.model:
         parser.error("Specify an installed local Ollama model with --model.")
@@ -73,10 +83,23 @@ if __name__ == "__main__":
         rows = list(csv.DictReader(source, delimiter="\t"))
     if len(rows) < 30 or {row["label"] for row in rows} != set(CLASSES):
         parser.error("Require at least 30 labeled examples and all six classes.")
+    if (args.electricity_kzt_per_kwh is None) != (args.average_watts is None):
+        parser.error("Supply both cost assumptions or neither.")
+    if args.average_watts is not None and min(args.average_watts, args.electricity_kzt_per_kwh) < 0:
+        parser.error("Cost assumptions cannot be negative.")
+    started = perf_counter()
     for row in rows:
         raw = baseline(row["text"]) if args.mode == "baseline" else predict(args.model, args.mode, row["text"])
         row.update(raw=raw, prediction=raw.strip().lower())
-    result = {"mode": args.mode, "model": args.model, "dataset": args.dataset,
+    seconds = perf_counter() - started
+    estimated_cost = None if args.average_watts is None else (
+        args.average_watts / 1000 * seconds / 3600 * args.electricity_kzt_per_kwh
+    )
+    result = {"labels": "human-approved" if args.approved_labels else "unverified",
+              "duration_seconds": round(seconds, 4), "estimated_electricity_kzt": estimated_cost,
+              "cost_assumptions": {"average_watts": args.average_watts,
+                                   "electricity_kzt_per_kwh": args.electricity_kzt_per_kwh},
+              "mode": args.mode, "model": args.model, "dataset": args.dataset,
               "parameters": {"temperature": 0, "seed": 2026} if args.model else None,
               "scores": score(rows), "rows": rows}
     Path(args.output).write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

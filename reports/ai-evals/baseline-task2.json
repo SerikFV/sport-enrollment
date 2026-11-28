@@ -1,0 +1,313 @@
+{
+  "labels": "unverified",
+  "duration_seconds": 0.0001,
+  "estimated_electricity_kzt": null,
+  "cost_assumptions": {
+    "average_watts": null,
+    "electricity_kzt_per_kwh": null
+  },
+  "mode": "baseline",
+  "model": null,
+  "dataset": "reports/ai-evals/candidates.tsv",
+  "parameters": null,
+  "scores": {
+    "confusion_matrix": {
+      "enrollment": {
+        "enrollment": 4,
+        "schedule": 0,
+        "group": 0,
+        "attendance": 0,
+        "notification": 0,
+        "other": 1,
+        "invalid": 0
+      },
+      "schedule": {
+        "enrollment": 0,
+        "schedule": 5,
+        "group": 0,
+        "attendance": 0,
+        "notification": 0,
+        "other": 0,
+        "invalid": 0
+      },
+      "group": {
+        "enrollment": 0,
+        "schedule": 0,
+        "group": 3,
+        "attendance": 0,
+        "notification": 0,
+        "other": 2,
+        "invalid": 0
+      },
+      "attendance": {
+        "enrollment": 0,
+        "schedule": 0,
+        "group": 0,
+        "attendance": 5,
+        "notification": 0,
+        "other": 0,
+        "invalid": 0
+      },
+      "notification": {
+        "enrollment": 0,
+        "schedule": 0,
+        "group": 0,
+        "attendance": 0,
+        "notification": 5,
+        "other": 0,
+        "invalid": 0
+      },
+      "other": {
+        "enrollment": 0,
+        "schedule": 0,
+        "group": 0,
+        "attendance": 0,
+        "notification": 0,
+        "other": 5,
+        "invalid": 0
+      }
+    },
+    "accuracy": 0.9,
+    "macro_f1": 0.9013532763532764,
+    "classes": {
+      "enrollment": {
+        "support": 5,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888
+      },
+      "schedule": {
+        "support": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "group": {
+        "support": 5,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "attendance": {
+        "support": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "notification": {
+        "support": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "other": {
+        "support": 5,
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692307692307693
+      }
+    },
+    "errors": [
+      {
+        "label": "enrollment",
+        "text": "Мені секцияға қосыңызшы",
+        "raw": "other",
+        "prediction": "other"
+      },
+      {
+        "label": "group",
+        "text": "Б тобында бос орын бар ма?",
+        "raw": "other",
+        "prediction": "other"
+      },
+      {
+        "label": "group",
+        "text": "А тобынан Б тобына ауыса аламын ба?",
+        "raw": "other",
+        "prediction": "other"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "label": "enrollment",
+      "text": "Волейболға өтінішті қалай беремін?",
+      "raw": "enrollment",
+      "prediction": "enrollment"
+    },
+    {
+      "label": "enrollment",
+      "text": "Мені секцияға қосыңызшы",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "enrollment",
+      "text": "Жазылу мәртебесін қайдан көремін?",
+      "raw": "enrollment",
+      "prediction": "enrollment"
+    },
+    {
+      "label": "enrollment",
+      "text": "Құжат тапсырдым, әлі қабылданбадым",
+      "raw": "enrollment",
+      "prediction": "enrollment"
+    },
+    {
+      "label": "enrollment",
+      "text": "Баскетболға тіркелу қашан ашылады?",
+      "raw": "enrollment",
+      "prediction": "enrollment"
+    },
+    {
+      "label": "schedule",
+      "text": "Келесі жаттығу нешеде басталады?",
+      "raw": "schedule",
+      "prediction": "schedule"
+    },
+    {
+      "label": "schedule",
+      "text": "Залдың бүгінгі мекенжайын жіберіңіз",
+      "raw": "schedule",
+      "prediction": "schedule"
+    },
+    {
+      "label": "schedule",
+      "text": "Кесте дүйсенбіге ауысты ма?",
+      "raw": "schedule",
+      "prediction": "schedule"
+    },
+    {
+      "label": "schedule",
+      "text": "Жұма күні жаттығу бар ма?",
+      "raw": "schedule",
+      "prediction": "schedule"
+    },
+    {
+      "label": "schedule",
+      "text": "Сейсенбіде сабақ қай залда өтеді?",
+      "raw": "schedule",
+      "prediction": "schedule"
+    },
+    {
+      "label": "group",
+      "text": "Б тобында бос орын бар ма?",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "group",
+      "text": "Топтың сыйымдылығы неше адам?",
+      "raw": "group",
+      "prediction": "group"
+    },
+    {
+      "label": "group",
+      "text": "Осы топтың жаттықтырушысы кім?",
+      "raw": "group",
+      "prediction": "group"
+    },
+    {
+      "label": "group",
+      "text": "А тобынан Б тобына ауыса аламын ба?",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "group",
+      "text": "Топтың студенттер тізімін қайдан көремін?",
+      "raw": "group",
+      "prediction": "group"
+    },
+    {
+      "label": "attendance",
+      "text": "Кеше мені қатысты деп белгіледіңіз бе?",
+      "raw": "attendance",
+      "prediction": "attendance"
+    },
+    {
+      "label": "attendance",
+      "text": "Қатысу пайызым неге төмен?",
+      "raw": "attendance",
+      "prediction": "attendance"
+    },
+    {
+      "label": "attendance",
+      "text": "Өткен сабақтағы келмеген белгісін түзетіңіз",
+      "raw": "attendance",
+      "prediction": "attendance"
+    },
+    {
+      "label": "attendance",
+      "text": "Қанша жаттығуға қатыстым?",
+      "raw": "attendance",
+      "prediction": "attendance"
+    },
+    {
+      "label": "attendance",
+      "text": "Менің қатысу есебімді көрсетіңіз",
+      "raw": "attendance",
+      "prediction": "attendance"
+    },
+    {
+      "label": "notification",
+      "text": "Өтініш туралы хабарлама келмеді",
+      "raw": "notification",
+      "prediction": "notification"
+    },
+    {
+      "label": "notification",
+      "text": "Хабарландыруларды қай жерден табамын?",
+      "raw": "notification",
+      "prediction": "notification"
+    },
+    {
+      "label": "notification",
+      "text": "Кесте өзгергенде ескерту аламын ба?",
+      "raw": "notification",
+      "prediction": "notification"
+    },
+    {
+      "label": "notification",
+      "text": "Бұл ескертпе неге екі рет келді?",
+      "raw": "notification",
+      "prediction": "notification"
+    },
+    {
+      "label": "notification",
+      "text": "Жаңа хабарламаларымды оқығым келеді",
+      "raw": "notification",
+      "prediction": "notification"
+    },
+    {
+      "label": "other",
+      "text": "Құпиясөзді ұмытып қалдым",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "other",
+      "text": "Дене шынықтыру кафедрасының байланысын беріңіз",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "other",
+      "text": "Сайт баяу ашылады",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "other",
+      "text": "Телефонымда мәтін өте ұсақ",
+      "raw": "other",
+      "prediction": "other"
+    },
+    {
+      "label": "other",
+      "text": "Жүйеден шығу батырмасы қайда?",
+      "raw": "other",
+      "prediction": "other"
+    }
+  ]
+}

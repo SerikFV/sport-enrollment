@@ -123,4 +123,3 @@ def test_login_limit_combines_login_and_email(client, monkeypatch):
     assert response.status_code == 429 and response.headers["retry-after"] == "60"
     monkeypatch.setattr("app.main.now", lambda: instant + timedelta(seconds=60))
     assert client.post("/api/auth/login", json={"identifier": "limited", "password": PASSWORD}).status_code == 200
-

@@ -15,10 +15,15 @@ PAGES = [
     ("Бизнес-кейс", ["3 жылдық TCO: 360 000 ₸", "Болжамды ROI: 350%", "Нақты шығын мен жұмыс уақыты тіркелмеген"], "reports/final/finance-scenarios.json"),
     ("Архитектура және рөлдер", ["React → FastAPI → PostgreSQL", "Студент, әкімші және жаттықтырушы", "Қатар қабылданатын өтініштер топ жолын құлыптайды"], "docs/architecture/README.md"),
     ("MVP көрсетілімі", ["Студент: үстел теннисіне өтініш", "Әкімші: себеп жазып, өтінішті қабылдау", "Студент: хабарлама мен өз кестесі"], "docs/portfolio/DEFENSE.md"),
-    ("Сапа дәлелі", ["Pytest: 3 өтті · RTL: 1 өтті · Playwright: 1 өтті", "Соңғы орынға екі сұрау: 200 және 409", "Жергілікті каталог: 100 сұрау, 8 worker, p95 92.44 мс"], "docs/portfolio/VERIFICATION.md; reports/final/catalog-load.json"),
+    ("Сапа дәлелі", ["Pytest: PostgreSQL 9/9, SQLite 9/9 · Playwright: 3/3", "Соңғы орынға екі сұрау: 200 және 409", "Жергілікті каталог: 100 сұрау, 8 worker, p95 74.3 мс"], "docs/portfolio/VERIFICATION.md; reports/final/catalog-load-task2.json"),
     ("Жоспар, спринт және DORA", ["15 апта, үш жоспарланған релиз", "Projects журналынсыз WIP, throughput және cycle time расталмады", "Өндірістік релиз дерегі жоқ, DORA есептелмеді"], "docs/portfolio/DELIVERY.md; docs/portfolio/OPERATIONS.md"),
     ("Тәуекел және бюджет", ["Бюджет жоспары: бірінші жыл 240 000 ₸", "Бюджет фактісі мен сыртқы UAT күтілуде", "Жеке дерек: backend рөл тексеруі және демо деректері"], "docs/finance/PLAN.md; docs/security/THREATS.md"),
     ("AI шешімі · NO-GO", ["Тарихи TF-IDF: 80% accuracy, 90% қабылдау шегі", "Кандидат деректерде keyword baseline: 27/30", "Адам бекіткен эталон және жаңа LLM нәтижесі күтілуде"], "docs/adr/ADR-002-ai-classification.md"),
+    ("Қабылдау сценарийлері", ["10 қолмен тексеру сценарийі", "Сыртқы UAT күтілуде", "360 px экран және бірінші Tab фокусы тексерілді"], "docs/portfolio/FINAL_ACCEPTANCE.md"),
+    ("Қауіпсіздік және аккаунттар", ["Жаңа құпиясөздер кемінде 12 таңба", "Ескі аккаунттар бұрынғы құпиясөзбен кіре алады", "Argon2, 8 сағаттық токен, кіру лимиті"], "docs/security/THREATS.md"),
+    ("Мерзім болжамы", ["Синтетикалық 10 000 симуляция", "P50 — 9 апта, P85 — 10 апта", "Нақты спринт оқиғалары күтілуде"], "reports/final/schedule-simulation.png"),
+    ("Жоспар және факт", ["Бірінші жыл жоспары — 240 000 ₸", "Факт: шығын, уақыт және өндірістік deploy деректері жоқ", "WSJF қарастырған 10 бастама дашбордта"], "docs/portfolio/METRICS.md; dashboard/wsjf.csv"),
+    ("Демо резерві", ["Playwright HTML есебі", "Windows SQLite базасының демо көшірмесі", "Тексерілген нұсқа, PowerPoint және Word"], "docs/portfolio/DEFENSE.md"),
     ("Қорытынды және сабақтар", ["Қатар сұрауларды нақты PostgreSQL-де тексеру", "Әр спринтте оқиға деректері мен шығынды сақтау", "Келесі меже: кафедра демосы, UAT және KPI өлшеу"], "docs/portfolio/DEFENSE.md"),
 ]
 
@@ -46,7 +51,7 @@ for index, (title, lines, source) in enumerate(PAGES, 1):
     for line_num, line in enumerate(lines):
         textbox(slide, line, .8, 2.15 + line_num * 1.03, 11.7, .95, 23, "FFFFFF")
     textbox(slide, f"{index:02d}  ·  {source}", .8, 6.75, 11.8, .45, 11, "CBE1D1")
-deck.save(TARGET / "sport-defense.pptx")
+deck.save(TARGET / "sport-defense-task2.pptx")
 
 notes = Document()
 for style in ["Normal", "Title", "Heading 1", "Heading 2"]:
@@ -60,6 +65,8 @@ for line in (ROOT / "docs/portfolio/DEFENSE.md").read_text(encoding="utf-8").spl
         continue
     if line.startswith("# "):
         notes.add_heading(line[2:], 0)
+    elif line.startswith("## "):
+        notes.add_heading(line[3:], 1)
     elif line.startswith("|"):
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         if cells[0] != "Минут":
@@ -67,4 +74,4 @@ for line in (ROOT / "docs/portfolio/DEFENSE.md").read_text(encoding="utf-8").spl
             notes.add_paragraph(cells[2])
     else:
         notes.add_paragraph(line.replace("**", ""))
-notes.save(TARGET / "sport-defense-notes.docx")
+notes.save(TARGET / "sport-defense-notes-task2.docx")

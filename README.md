@@ -36,7 +36,7 @@ docker compose exec -T -e ENABLE_DEMO_SEED=1 -e DEMO_PASSWORD backend python -m 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Sport.ps1
 ```
 
-Алғашқы іске қосу тәуелділіктерді интернеттен жүктейді. Терминалда Vite дайын екенін көрсеткенде [http://127.0.0.1:5173](http://127.0.0.1:5173) мекенжайын ашыңыз. Демо логиндер: `student1@example.test`, `admin@example.test`, `coach@example.test`. Демоға арналған құпиясөз PowerShell-де көрсетіледі. Тоқтату үшін **Ctrl+C** басыңыз.
+Алғашқы іске қосу тәуелділіктерді интернеттен жүктейді. Терминалда Vite дайын екенін көрсеткенде [http://127.0.0.1:5173](http://127.0.0.1:5173) мекенжайын ашыңыз. Демо логиндер: `student1@example.test`, `admin@example.test`, `coach@example.test`. Демо құпиясөзін жоба бумасындағы екінші PowerShell терезесінде `Get-Content .\backend\.sport-local\demo-password.txt` командасымен оқыңыз. Тоқтату үшін **Ctrl+C** басыңыз.
 
 SQLite жергілікті демо базасы мен құпиясөзі `backend/.sport-local/` бумасында сақталады. Келесі іске қосуда демо деректері сақталады. Қолданба тек өз компьютеріңізден ашылады. Порт бос болмаса, мысалы `-WebPort 5174 -ApiPort 8001` қосып іске қосыңыз.
 
