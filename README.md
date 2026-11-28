@@ -1,43 +1,47 @@
 # «Спорт» — спорт секциясына жазылу жүйесі
 
-## Жоба туралы
-Дене шынықтыру кафедрасының спорт секцияларына студенттерді онлайн жазу және топтарды басқару жүйесі.
+Студенттер секция таңдап, өтініш пен жаттығу кестесін қарайды. Әкімші секцияларды, топтарды, кестені және шешімдерді басқарады. Жаттықтырушы өз тобының тізімін көріп, қатысуды белгілейді. Қабылдау мен кесте өзгерісі қолданба ішіндегі хабарлама арқылы көрінеді.
 
-## Мақсаты
-- Өтініштерді өңдеу уақытын аптасына 6 сағаттан 1 сағатқа қысқарту
-- Топтардың толықтығын 100% бақылау
-- Қайта жазылуды болдырмау
-- Қатысу есебін жүргізу
+Жобаның жоспарлы мақсаттары — өтініш өңдеуді аптасына 6 сағаттан 1 сағатқа қысқарту, толықтықты 100% бақылау, қайталануды болдырмау және қатысуды есепке алу. Кафедрадағы нақты нәтижелер өлшенген жоқ.
 
-## Негізгі мүмкіндіктер
-- Спорт секциясына онлайн жазылу
-- Топтарды басқару
-- Топ толықтығын бақылау
-- Жаттығу кестесін жүргізу
-- Хабарламалар
-- Қатысу есебі
-- Әкімшілік басқару
+## Іске қосу
 
-## Технологиялық стек
-- Backend: Python 3.11 + FastAPI
-- Frontend: React + Tailwind CSS
-- Database: PostgreSQL 16
-- Containerization: Docker
-- CI/CD: GitHub Actions
+Docker және Compose v2 керек. Репозиторий түбірінде:
 
-## Құжаттама
-- [Құжаттама](docs/README.md)
-- [ADR-001](docs/adr/ADR-001-delivery-model.md)
-- [Атау келісімі](docs/CONVENTIONS.md)
+```bash
+cp -n .env.example .env
+# .env ішіне POSTGRES_PASSWORD мәнін жазыңыз. Hex мәнін openssl rand -hex 24 командасы береді.
+docker compose up --build --wait
+curl -fsS http://127.0.0.1:8080/api/health
+```
 
-## Жоба тақтасы
-- [Спорт — Жоба тақтасы](https://github.com/users/SerikFV/projects/2)
+Веб қолданба порт 8080, Swagger — `/docs`, OpenAPI JSON — `/openapi.json`. Backend старт кезінде Alembic миграциясын жүргізеді. Жергілікті сенімді CA қолданатын осы бұлтта `docker compose -f docker-compose.yml -f docker-compose.cloud.yml up --build --wait` пайдаланыңыз. CA BuildKit secret арқылы беріледі.
 
-## Жоба командасы
-- Файзуллаев Серик — PM, аналитик, әзірлеуші және негізгі орындаушы
-- Туленов Мухаммедали — талаптар және аналитика бойынша кеңесші
-- Мақсат Мирас — әзірлеу және тестілеу бойынша кеңесші
-- Тойлыбай Амина — коммуникация және жобалық қолдау
+Демо тек оқшауланған сынақ ортасына:
 
-## Орындау форматы
-Жобаны 1-ЗЖ-дан бастап мен, Файзуллаев Серик, жеке орындаймын. Жобаны жоспарлау, талаптарды талдау, әзірлеу, тестілеу, CI/CD, құжаттама және қорғауға негізгі жауапкершілік маған тиесілі. Қалған қатысушылар жоба ішіндегі рөлдер ретінде консультациялық және қолдау функцияларын атқарады.
+```bash
+export DEMO_PASSWORD="$(openssl rand -hex 24)"
+docker compose exec -T -e ENABLE_DEMO_SEED=1 -e DEMO_PASSWORD backend python -m app.seed
+```
+
+Демо аккаунттар — `admin@example.test`, `coach@example.test`, `student1@example.test`, `student2@example.test`, `student3@example.test`. Енгізілетін құпиясөз — осы терминалдағы `DEMO_PASSWORD`. Қайта seed бұрынғы демо парольді өзгертпейді. Жаңа студент ретінде тіркеліп, үстел теннисіне өтініш жіберіңіз. Әкімші себеп жазып қабылдағаннан кейін студент хабарламаны және «Тек өз топтарым» кестесін тексере алады.
+
+Docker-сыз жұмыс үшін PostgreSQL 16-да база ашып, `DATABASE_URL` мәнін SQLAlchemy форматына қойыңыз (`postgresql+psycopg://...`). `backend` ішінде Python 3.11 виртуалды ортасына `pip install -r requirements.txt`, кейін `alembic upgrade head` және `uvicorn app.main:app`. `frontend` ішінде Node.js 24-пен `npm ci && npm run dev`.
+
+## Тексеру
+
+- Backend — бос, бөлек `sport_test` базасын жасаңыз. `DATABASE_URL` сол базаға бағытталсын. `backend` ішінде `pip install -r requirements-dev.txt`, `alembic upgrade head`, `alembic check`, `ruff check .`, `SPORT_TEST_DB=1 pytest`. Тестілеу деректерді тазалайды.
+- Frontend — `frontend` ішінде `npm ci`, `npm run lint`, `npm run test`, `npm run build`. Compose пен демо деректері дайын болғанда `npx playwright install chromium`, кейін `npm run e2e`. Дайын Chromium үшін `PLAYWRIGHT_CHROMIUM_PATH` беруге болады.
+- Оқу жүктемесі — студенттің демо токенін `SPORT_TOKEN` арқылы беріп, `python3 tests/load/catalog.py` орындаңыз.
+- Басқару дашборды — `pip install -r dashboard/requirements.txt`, кейін `streamlit run dashboard/app.py`.
+- [GitHub Actions](https://github.com/SerikFV/sport-enrollment/actions) · [Жоба тақтасы](https://github.com/users/SerikFV/projects/2).
+
+## Технология және құжаттама
+
+FastAPI + SQLAlchemy + Alembic, PostgreSQL 16, React + Tailwind CSS, Nginx, Docker Compose және GitHub Actions.
+[Архитектура және ER](docs/architecture/README.md) · [Қауіпсіздік](docs/security/THREATS.md) · [Тестілеу және UAT](docs/testing/ACCEPTANCE.md) · [15 ЗЖ портфолиосы](docs/portfolio/README.md) · [Қорғау сценарийі](docs/portfolio/DEFENSE.md).
+DORA, бюджет факт, кафедра UAT және бекітілген AI бағалауы үшін бастапқы деректер керек. Тіркелудегі email растау мен парольді қалпына келтіру пилотқа кірмейді. Қолданбаны сыртқы желіге шығарғанда HTTPS және login rate limiting қажет.
+
+## Орындаушылар
+
+Файзуллаев Серик — негізгі орындаушы. Туленов Мухаммедали — талаптар бойынша кеңесші, Мақсат Мирас — әзірлеу және тестілеу бойынша кеңесші, Тойлыбай Амина — коммуникация және қолдау.
