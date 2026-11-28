@@ -197,7 +197,8 @@ def create_group(data: s.GroupData, db: Db, user: Actor):
 
 
 def schedule_lock(db):
-    db.execute(text("SELECT pg_advisory_xact_lock(302011)"))
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(302011)"))
 
 
 def conflict(db, row, coach_id, skip=None):

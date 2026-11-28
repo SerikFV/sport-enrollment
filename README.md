@@ -26,7 +26,19 @@ docker compose exec -T -e ENABLE_DEMO_SEED=1 -e DEMO_PASSWORD backend python -m 
 
 Демо аккаунттар — `admin@example.test`, `coach@example.test`, `student1@example.test`, `student2@example.test`, `student3@example.test`. Енгізілетін құпиясөз — осы терминалдағы `DEMO_PASSWORD`. Қайта seed бұрынғы демо парольді өзгертпейді. Жаңа студент ретінде тіркеліп, үстел теннисіне өтініш жіберіңіз. Әкімші себеп жазып қабылдағаннан кейін студент хабарламаны және «Тек өз топтарым» кестесін тексере алады.
 
-Docker-сыз жұмыс үшін PostgreSQL 16-да база ашып, `DATABASE_URL` мәнін SQLAlchemy форматына қойыңыз (`postgresql+psycopg://...`). `backend` ішінде Python 3.11 виртуалды ортасына `pip install -r requirements.txt`, кейін `alembic upgrade head` және `uvicorn app.main:app`. `frontend` ішінде Node.js 24-пен `npm ci && npm run dev`.
+### Windows PowerShell · Docker-сыз
+
+[Python 3.11](https://www.python.org/downloads/) және [Node.js 24 LTS](https://nodejs.org/) орнатыңыз. Python орнатқышында **Add Python to PATH** жалаушасын белгілеңіз. PowerShell-ді қайта ашып, репозиторий бумасында орындаңыз:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Sport.ps1
+```
+
+Алғашқы іске қосу тәуелділіктерді интернеттен жүктейді. Терминалда Vite дайын екенін көрсеткенде [http://127.0.0.1:5173](http://127.0.0.1:5173) мекенжайын ашыңыз. Демо логиндер: `student1@example.test`, `admin@example.test`, `coach@example.test`. Демоға арналған құпиясөз PowerShell-де көрсетіледі. Тоқтату үшін **Ctrl+C** басыңыз.
+
+SQLite жергілікті демо базасы мен құпиясөзі `backend/.sport-local/` бумасында сақталады. Келесі іске қосуда демо деректері сақталады. Қолданба тек өз компьютеріңізден ашылады. Порт бос болмаса, мысалы `-WebPort 5174 -ApiPort 8001` қосып іске қосыңыз.
+
+Docker-сыз PostgreSQL қолдану үшін PostgreSQL 16-да база ашып, `DATABASE_URL` мәнін SQLAlchemy форматына қойыңыз (`postgresql+psycopg://...`). `backend` ішінде Python 3.11 виртуалды ортасына `pip install -r requirements.txt`, кейін `alembic upgrade head` және `uvicorn app.main:app`. `frontend` ішінде Node.js 24-пен `npm ci && npm run dev`.
 
 ## Тексеру
 

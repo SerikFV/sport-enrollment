@@ -19,6 +19,12 @@ def upgrade():
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
     )
+    role_constraints = []
+    if op.get_context().dialect.name == "sqlite":
+        # SQLite cannot add this foreign key using ALTER TABLE in revision 0002.
+        roles = op.create_table("roles", sa.Column("name", sa.String(16), primary_key=True))
+        op.bulk_insert(roles, [{"name": name} for name in ("student", "admin", "coach")])
+        role_constraints.append(sa.ForeignKeyConstraint(["role"], ["roles.name"], name="fk_users_role_roles"))
     op.create_table('users',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('email', sa.String(length=254), nullable=False),
@@ -27,7 +33,8 @@ def upgrade():
     sa.Column('role', sa.String(), nullable=False),
     sa.CheckConstraint("role IN ('student','admin','coach')"),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('email')
+    sa.UniqueConstraint('email'),
+    *role_constraints
     )
     op.create_table('groups',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -104,5 +111,7 @@ def downgrade():
     op.drop_table('notifications')
     op.drop_table('groups')
     op.drop_table('users')
+    if op.get_context().dialect.name == "sqlite":
+        op.drop_table('roles')
     op.drop_table('sports')
     # ### end Alembic commands ###
