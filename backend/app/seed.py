@@ -1,7 +1,7 @@
 import os
 from datetime import date, time
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from . import models as m
 from .db import Session
@@ -13,7 +13,10 @@ def seed():
     if os.environ.get("ENABLE_DEMO_SEED") != "1" or len(password) < 12:
         raise SystemExit("Set ENABLE_DEMO_SEED=1 and DEMO_PASSWORD (12+ characters) in a test environment.")
     with Session.begin() as db:
-        if db.scalar(select(m.User.id).where(m.User.email == "admin@example.test")):
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(302012)"))
+        # Demo records are initial data. Account identifiers can change in the profile.
+        if db.scalar(select(m.User.id).limit(1)) is not None or db.scalar(select(m.Sport.id).limit(1)) is not None:
             return
         hashed = passwords.hash(password)
         admin = m.User(email="admin@example.test", name="Демо әкімші", password=hashed, role="admin")

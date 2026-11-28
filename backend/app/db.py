@@ -8,7 +8,11 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg://sport@localhost/sport"), pool_pre_ping=True)
+engine = create_engine(
+    os.getenv("DATABASE_URL", "postgresql+psycopg://sport@localhost/sport"),
+    pool_pre_ping=True,
+    hide_parameters=True,
+)
 if engine.dialect.name == "sqlite":
     @event.listens_for(engine, "connect")
     def configure_sqlite(connection, _):
