@@ -140,3 +140,56 @@ def test_schedule_attendance_and_permissions(client):
     assert client.get("/api/attendance", headers=stranger).json() == []
     assert client.get("/api/enrollments", headers=stranger).json() == []
     assert client.get("/api/notifications", headers=stranger).json() == []
+
+
+def test_coach_provisioning_and_self_service_profile(client):
+    admin = sign_in(client, "admin")
+    student = sign_up(client, "student")
+    coach = {"name": "New Coach", "email": "new-coach@example.test", "username": "New.Coach", "password": "1234"}
+    assert client.post("/api/coaches", headers=student, json=coach).status_code == 403
+    assert client.post("/api/coaches", headers=admin, json={**coach, "password": "123"}).status_code == 422
+    created = client.post("/api/coaches", headers=admin, json=coach)
+    assert created.status_code == 201, created.text
+    assert created.json()["role"] == "coach"
+    assert created.json()["username"] == "new.coach"
+    assert "password" not in created.json()
+    assert client.post("/api/coaches", headers=admin, json={
+        **coach, "email": "other-coach@example.test",
+    }).status_code == 409
+
+    def login_with(identifier, password):
+        return client.post("/api/auth/login", json={"identifier": identifier, "password": password})
+
+    session = login_with(" NEW.COACH ", "1234")
+    assert session.status_code == 200
+    headers = {"Authorization": "Bearer " + session.json()["token"]}
+    profile = {"name": "Updated Coach", "username": "coach.updated", "email": "updated@example.test"}
+    assert client.put("/api/auth/me", headers=headers, json={
+        **profile, "current_password": "wrong",
+    }).status_code == 400
+    assert client.put("/api/auth/me", headers=headers, json={
+        **profile, "current_password": "1234", "role": "admin",
+    }).status_code == 422
+    updated = client.put("/api/auth/me", headers=headers, json={**profile, "current_password": "1234"})
+    assert updated.status_code == 200 and updated.json()["name"] == profile["name"]
+    assert login_with("new.coach", "1234").status_code == 401
+    old_session = login_with("updated@example.test", "1234")
+    assert old_session.status_code == 200
+    change = client.put("/api/auth/me/password", headers=headers, json={
+        "current_password": "1234", "new_password": " a  ",
+    })
+    assert change.status_code == 204
+    assert client.get("/api/auth/me", headers=headers).status_code == 200
+    assert client.get("/api/auth/me", headers={
+        "Authorization": "Bearer " + old_session.json()["token"],
+    }).status_code == 401
+    assert login_with("coach.updated", "1234").status_code == 401
+    assert login_with("coach.updated", " a  ").status_code == 200
+    assert client.get("/api/auth/me", headers=student).json()["role"] == "student"
+
+
+def test_student_registration_accepts_four_characters(client):
+    payload = {"name": "Student", "email": "short-pass@example.test", "username": "оқушы", "password": "1234"}
+    assert client.post("/api/auth/register", json={**payload, "password": "123"}).status_code == 422
+    assert client.post("/api/auth/register", json=payload).status_code == 201
+    assert client.post("/api/auth/login", json={"identifier": "ОҚУШЫ", "password": "1234"}).status_code == 200

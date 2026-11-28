@@ -1,7 +1,14 @@
 from datetime import date, time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 Name = Annotated[str, Field(min_length=1, max_length=100)]
 Id = Annotated[int, Field(gt=0)]
@@ -11,18 +18,42 @@ class Input(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
 
-class Credentials(Input):
-    email: str = Field(max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-    password: Annotated[str, StringConstraints(strip_whitespace=False, min_length=12, max_length=128)]
+Password = Annotated[str, StringConstraints(strip_whitespace=False, min_length=4)]
+Username = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w.-]+$")]
 
-    @field_validator("email")
+
+class Credentials(Input):
+    identifier: str = Field(min_length=1, max_length=254, validation_alias=AliasChoices("identifier", "email"))
+    password: Password
+
+
+class Profile(Input):
+    name: Name
+    email: str = Field(max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    username: Username
+
+    @field_validator("email", "username", mode="before")
     @classmethod
     def normalize(cls, value):
-        return value.lower()
+        return value.strip().lower() if isinstance(value, str) else value
 
 
-class Register(Credentials):
-    name: Name
+class Register(Profile):
+    username: Username | None = None
+    password: Password
+
+
+class CreateCoach(Profile):
+    password: Password
+
+
+class UpdateProfile(Profile):
+    current_password: Password
+
+
+class ChangePassword(Input):
+    current_password: Password
+    new_password: Password
 
 
 class UserView(BaseModel):
@@ -30,6 +61,7 @@ class UserView(BaseModel):
     id: int
     name: str
     email: str
+    username: str | None
     role: str
 
 

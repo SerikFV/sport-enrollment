@@ -107,21 +107,32 @@ def health(db: Db) -> dict[str, str]:
 
 @app.post("/api/auth/register", status_code=201, response_model=s.UserView)
 def register(data: s.Register, db: Db):
-    user = m.User(email=data.email, name=data.name, password=passwords.hash(data.password), role="student")
+    return create_account(db, data, "student")
+
+
+def create_account(db, data, role):
+    user = m.User(email=data.email, name=data.name, username=data.username,
+                  password=passwords.hash(data.password), role=role)
     db.add(user)
     commit(db)
     return user
 
 
+def verify_password(stored, submitted, code, message):
+    try:
+        passwords.verify(stored, submitted)
+    except VerifyMismatchError:
+        fail(code, message)
+
+
 @app.post("/api/auth/login", response_model=s.Token)
 def login(data: s.Credentials, db: Db):
-    user = db.scalar(select(m.User).where(m.User.email == data.email))
-    try:
-        passwords.verify(user.password if user else dummy, data.password)
-    except VerifyMismatchError:
-        fail(401, "Email немесе құпиясөз қате")
+    identifier = data.identifier.lower()
+    field = m.User.email if "@" in identifier else m.User.username
+    user = db.scalar(select(m.User).where(field == identifier).with_for_update())
+    verify_password(user.password if user else dummy, data.password, 401, "Логин, email немесе құпиясөз қате")
     if user is None:
-        fail(401, "Email немесе құпиясөз қате")
+        fail(401, "Логин, email немесе құпиясөз қате")
     token = token_urlsafe(32)
     db.execute(delete(m.Login).where(m.Login.user_id == user.id, m.Login.expires <= now()))
     db.add(m.Login(digest=hash_token(token), user_id=user.id, expires=now() + timedelta(hours=8)))
@@ -139,6 +150,30 @@ def logout(db: Db, user: Actor, credential: Annotated[HTTPAuthorizationCredentia
 @app.get("/api/auth/me", response_model=s.UserView)
 def me(user: Actor):
     return user
+
+
+@app.put("/api/auth/me", response_model=s.UserView)
+def update_profile(data: s.UpdateProfile, db: Db, user: Actor):
+    db.refresh(user, with_for_update=True)
+    verify_password(user.password, data.current_password, 400, "Қазіргі құпиясөз қате")
+    user.name, user.email, user.username = data.name, data.email, data.username
+    commit(db)
+    return user
+
+
+@app.put("/api/auth/me/password", status_code=204)
+def change_password(
+    data: s.ChangePassword, db: Db, user: Actor,
+    credential: Annotated[HTTPAuthorizationCredentials, Depends(bearer)],
+):
+    db.refresh(user, with_for_update=True)
+    verify_password(user.password, data.current_password, 400, "Қазіргі құпиясөз қате")
+    user.password = passwords.hash(data.new_password)
+    db.execute(delete(m.Login).where(
+        m.Login.user_id == user.id, m.Login.digest != hash_token(credential.credentials),
+    ))
+    commit(db)
+    return Response(status_code=204)
 
 
 @app.get("/api/sports", response_model=list[s.SportView])
@@ -162,6 +197,12 @@ def update_sport(key: int, data: s.SportData, db: Db, user: Actor):
     row.name, row.description = data.name, data.description
     commit(db)
     return row
+
+
+@app.post("/api/coaches", status_code=201, response_model=s.UserView)
+def create_coach(data: s.CreateCoach, db: Db, user: Actor):
+    require(user, "admin")
+    return create_account(db, data, "coach")
 
 
 @app.get("/api/coaches", response_model=list[s.UserView])

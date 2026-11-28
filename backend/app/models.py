@@ -17,6 +17,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(100))
+    username: Mapped[str | None] = mapped_column(String(64), index=True, unique=True)
     password: Mapped[str]
     role: Mapped[str] = mapped_column(ForeignKey("roles.name"))
 

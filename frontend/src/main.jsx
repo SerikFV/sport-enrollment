@@ -10,7 +10,7 @@ const tabs = {
   student: { catalog: 'Секциялар', requests: 'Өтініштерім', schedule: 'Кесте', attendance: 'Қатысуым',
     notifications: 'Хабарламалар' },
   coach: { catalog: 'Топтарым', requests: 'Студенттер', schedule: 'Кесте', attendance: 'Қатысу' },
-  admin: { catalog: 'Секциялар мен топтар', requests: 'Өтініштер', schedule: 'Кесте', attendance: 'Қатысу' },
+  admin: { catalog: 'Секциялар мен топтар', requests: 'Өтініштер', schedule: 'Кесте', attendance: 'Қатысу', coaches: 'Жаттықтырушылар' },
 }
 const processes = {
   sports: { name: 'Атауы', description: 'Сипаттама' },
@@ -31,7 +31,7 @@ export function Login({ onLogin }) {
     setBusy(true)
     setError('')
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    const credentials = { email: data.email, password: data.password }
+    const credentials = { identifier: register ? data.username : data.identifier, password: data.password }
     try {
       if (register) await api('auth/register', { method: 'POST', data })
       onLogin(await api('auth/login', { method: 'POST', data: credentials }))
@@ -47,8 +47,11 @@ export function Login({ onLogin }) {
     <section className="panel auth"><h2>{register ? 'Студентті тіркеу' : 'Жүйеге кіру'}</h2>
       <form onSubmit={submit}>
         {register && <label>Аты-жөні<input name="name" required maxLength={100} autoComplete="name" /></label>}
-        <label>Email<input name="email" type="email" required autoComplete="username" /></label>
-        <label>Құпиясөз<input name="password" type="password" required minLength={12}
+        {register ? <>
+          <label>Логин<input name="username" required maxLength={64} autoComplete="username" /></label>
+          <label>Email<input name="email" type="email" required autoComplete="email" /></label>
+        </> : <label>Логин немесе email<input name="identifier" required autoComplete="username" /></label>}
+        <label>Құпиясөз<input name="password" type="password" required minLength={register ? 4 : undefined}
           autoComplete={register ? 'new-password' : 'current-password'} /></label>
         {error && <p role="alert" className="error">{error}</p>}
         <button disabled={busy}>{busy ? 'Жүктелуде…' : register ? 'Тіркелу' : 'Кіру'}</button>
@@ -148,7 +151,66 @@ function Attendance({ data, student, run }) {
   </>
 }
 
-function Workspace({ auth, onLogout }) {
+function AccountFields({ user }) {
+  return <>
+    <label>Аты-жөні<input name="name" required maxLength={100} autoComplete="name" defaultValue={user?.name} /></label>
+    <label>Логин<input name="username" required maxLength={64} autoComplete="username"
+      defaultValue={user?.username || ''} /></label>
+    <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"
+      defaultValue={user?.email} /></label>
+  </>
+}
+
+function Profile({ user, run }) {
+  function submit(path) {
+    return async event => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const data = Object.fromEntries(new FormData(form))
+      if (await run(path, 'PUT', data)) {
+        for (const field of form.querySelectorAll('input[type="password"]')) field.value = ''
+      }
+    }
+  }
+  return <div className="cards">
+    <form className="panel" onSubmit={submit('auth/me')}>
+      <h2>Жеке деректер</h2>
+      <AccountFields user={user} />
+      <label>Қазіргі құпиясөз<input name="current_password" type="password" required
+        autoComplete="current-password" /></label>
+      <button>Деректерді сақтау</button>
+    </form>
+    <form className="panel" onSubmit={submit('auth/me/password')}>
+      <h2>Құпиясөзді ауыстыру</h2>
+      <label>Қазіргі құпиясөз<input name="current_password" type="password" required
+        autoComplete="current-password" /></label>
+      <label>Жаңа құпиясөз<input name="new_password" type="password" required minLength={4}
+        autoComplete="new-password" /></label>
+      <button>Құпиясөзді сақтау</button>
+    </form>
+  </div>
+}
+
+function Coaches({ coaches, run }) {
+  return <>
+    <form className="editor" onSubmit={async event => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const payload = Object.fromEntries(new FormData(form))
+      if (await run('coaches', 'POST', payload)) form.reset()
+    }}>
+      <h2>Жаттықтырушы қосу</h2>
+      <AccountFields />
+      <label>Құпиясөз<input name="password" type="password" required minLength={4} autoComplete="new-password" /></label>
+      <button>Аккаунт ашу</button>
+    </form>
+    <Table columns={['Аты-жөні', 'Логин', 'Email']} rows={coaches.map(coach => ({
+      id: coach.id, values: [coach.name, coach.username || '—', coach.email],
+    }))} />
+  </>
+}
+
+function Workspace({ auth, onLogout, onProfile }) {
   const { token, user } = auth
   const admin = user.role === 'admin'
   const student = user.role === 'student'
@@ -177,8 +239,9 @@ function Workspace({ auth, onLogout }) {
     setError('')
     setFeedback('')
     try {
-      await api(path, { token, method, data: body })
-      await load()
+      const result = await api(path, { token, method, data: body })
+      if (path === 'auth/me') onProfile(result)
+      if (!path.startsWith('auth/')) await load()
       setFeedback('Өзгеріс сақталды.')
       return true
     } catch (exception) {
@@ -195,11 +258,11 @@ function Workspace({ auth, onLogout }) {
       <button className="quiet" onClick={() => api('auth/logout', { token, method: 'POST' }).finally(onLogout)}>Шығу</button>
     </div></div></header>
     <main className="shell">
-      <nav aria-label="Бөлімдер">{Object.entries(tabs[user.role]).map(([key, label]) =>
+      <nav aria-label="Бөлімдер">{Object.entries({ ...tabs[user.role], profile: 'Профиль' }).map(([key, label]) =>
         <button key={key} aria-current={key === tab ? 'page' : undefined} onClick={() => {
           setTab(key); setError(''); setFeedback('')
         }}>{label}</button>)}</nav>
-      <h1>{tabs[user.role][tab]}</h1>
+      <h1>{tab === 'profile' ? 'Профиль' : tabs[user.role][tab]}</h1>
       {error && <p role="alert" className="error">{error}</p>}
       {feedback && <p role="status" className="success">{feedback}</p>}
       {!data && !error && <p role="status">Жүктелуде…</p>}
@@ -249,6 +312,8 @@ function Workspace({ auth, onLogout }) {
                 ...(admin ? [<Editor kind="schedules" row={row} data={data} run={run} />] : [])],
             }))} />
         </>}
+        {tab === 'profile' && <Profile user={user} run={run} />}
+        {tab === 'coaches' && admin && <Coaches coaches={data.coaches} run={run} />}
         {tab === 'attendance' && <Attendance data={data} student={student} run={run} />}
         {tab === 'notifications' && (data.notifications.length
           ? <ul className="messages">{data.notifications.map(row => <li className="panel" key={row.id}>{row.message}</li>)}</ul>
@@ -261,7 +326,8 @@ function Workspace({ auth, onLogout }) {
 function App() {
   const [auth, setAuth] = useState(null)
   const logout = useCallback(() => setAuth(null), [])
-  return auth ? <Workspace auth={auth} onLogout={logout} /> : <Login onLogin={setAuth} />
+  const updateProfile = useCallback(user => setAuth(previous => previous && { ...previous, user }), [])
+  return auth ? <Workspace auth={auth} onLogout={logout} onProfile={updateProfile} /> : <Login onLogin={setAuth} />
 }
 
 const root = document.getElementById('root')

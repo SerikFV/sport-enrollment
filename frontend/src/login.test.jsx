@@ -11,11 +11,11 @@ test('logs in via the API with the entered credentials', async () => {
   vi.stubGlobal('fetch', fetch)
   const onLogin = vi.fn()
   render(<Login onLogin={onLogin} />)
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'student@example.test' } })
+  fireEvent.change(screen.getByLabelText('Логин немесе email'), { target: { value: 'student@example.test' } })
   fireEvent.change(screen.getByLabelText('Құпиясөз'), { target: { value: 'workflow-test-only' } })
   fireEvent.click(screen.getByRole('button', { name: 'Кіру', exact: true }))
   await waitFor(() => expect(onLogin).toHaveBeenCalledWith({ token: 'test-token', user: { name: 'Студент' } }))
   expect(fetch).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({
-    method: 'POST', body: JSON.stringify({ email: 'student@example.test', password: 'workflow-test-only' }),
+    method: 'POST', body: JSON.stringify({ identifier: 'student@example.test', password: 'workflow-test-only' }),
   }))
 })
