@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 from . import schemas as s
+from .auth_limits import client_identity, limit_attempt, prune_attempts
 from .db import database
 
 app = FastAPI(title="Спорт")
@@ -106,7 +107,10 @@ def health(db: Db) -> dict[str, str]:
 
 
 @app.post("/api/auth/register", status_code=201, response_model=s.UserView)
-def register(data: s.Register, db: Db):
+def register(data: s.Register, db: Db, request: Request):
+    current_time = now()
+    limit_attempt(db, "registration-peer", client_identity(request), current_time, limit=12)
+    db.commit()
     return create_account(db, data, "student")
 
 
@@ -126,12 +130,22 @@ def verify_password(stored, submitted, code, message):
 
 
 @app.post("/api/auth/login", response_model=s.Token)
-def login(data: s.Credentials, db: Db):
+def login(data: s.Credentials, db: Db, request: Request):
+    current_time = now()
+    prune_attempts(db, current_time)
+    limit_attempt(db, "login-peer", client_identity(request), current_time, limit=120)
     identifier = data.identifier.lower()
     field = m.User.email if "@" in identifier else m.User.username
     user = db.scalar(select(m.User).where(field == identifier).with_for_update())
-    verify_password(user.password if user else dummy, data.password, 401, "Логин, email немесе құпиясөз қате")
+    scope, identity = ("account", user.id) if user else ("unknown-account", identifier)
+    limit_attempt(db, scope, identity, current_time, limit=8)
+    try:
+        verify_password(user.password if user else dummy, data.password, 401, "Логин, email немесе құпиясөз қате")
+    except HTTPException:
+        db.commit()
+        raise
     if user is None:
+        db.commit()
         fail(401, "Логин, email немесе құпиясөз қате")
     token = token_urlsafe(32)
     db.execute(delete(m.Login).where(m.Login.user_id == user.id, m.Login.expires <= now()))
@@ -243,14 +257,14 @@ def schedule_lock(db):
 
 
 def conflict(db, row, coach_id, skip=None):
-    query = select(m.Schedule.id).join(m.Group).where(
-        m.Schedule.weekday == row.weekday, m.Schedule.starts < row.ends,
-        m.Schedule.ends > row.starts,
-        (func.lower(m.Schedule.venue) == row.venue.lower()) | (m.Group.coach_id == coach_id),
+    query = select(m.Schedule.venue, m.Group.coach_id).join(m.Group).where(
+        m.Schedule.weekday == row.weekday, m.Schedule.starts < row.ends, m.Schedule.ends > row.starts,
     )
     if skip is not None:
         query = query.where(m.Schedule.id != skip)
-    if db.scalar(query.limit(1)) is not None:
+    venue = row.venue.casefold()
+    if any(other_coach == coach_id or other_venue.casefold() == venue
+           for other_venue, other_coach in db.execute(query)):
         fail(409, "Зал немесе жаттықтырушы осы уақытта бос емес")
 
 

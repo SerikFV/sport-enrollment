@@ -29,6 +29,13 @@ class Login(Base):
     expires: Mapped[datetime]
 
 
+class AuthAttempt(Base):
+    __tablename__ = "auth_attempts"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    resets_at: Mapped[datetime] = mapped_column(index=True)
+    count: Mapped[int]
+
+
 class Sport(Base):
     __tablename__ = "sports"
     id: Mapped[int] = mapped_column(primary_key=True)

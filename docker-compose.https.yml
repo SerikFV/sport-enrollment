@@ -1,0 +1,18 @@
+services:
+  https:
+    image: caddy:2-alpine
+    depends_on:
+      frontend:
+        condition: service_started
+    environment:
+      SPORT_DOMAIN: ${SPORT_DOMAIN:?Set SPORT_DOMAIN to your public DNS name}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - sport-certificates:/data
+      - sport-edge-config:/config
+volumes:
+  sport-certificates:
+  sport-edge-config:

@@ -42,6 +42,14 @@ jobs:
           alembic upgrade head
           alembic check
           pytest --junitxml=test-results.xml
+      - name: SQLite compatibility tests
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///./sport_test.db
+        run: |
+          alembic upgrade head
+          alembic check
+          pytest --junitxml=sqlite-test-results.xml
       - name: Frontend lint, unit test and build
         working-directory: frontend
         run: |
@@ -73,6 +81,7 @@ jobs:
           name: test-evidence
           path: |
             backend/test-results.xml
+            backend/sqlite-test-results.xml
             frontend/playwright-report/
 
   windows-local:

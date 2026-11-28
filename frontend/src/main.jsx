@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
 import './style.css'
@@ -26,8 +26,11 @@ export function Login({ onLogin }) {
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const pending = useRef(false)
   async function submit(event) {
     event.preventDefault()
+    if (pending.current) return
+    pending.current = true
     setBusy(true)
     setError('')
     const data = Object.fromEntries(new FormData(event.currentTarget))
@@ -38,6 +41,7 @@ export function Login({ onLogin }) {
     } catch (exception) {
       setError(exception.message)
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
@@ -51,12 +55,12 @@ export function Login({ onLogin }) {
           <label>Логин<input name="username" required maxLength={64} autoComplete="username" /></label>
           <label>Email<input name="email" type="email" required autoComplete="email" /></label>
         </> : <label>Логин немесе email<input name="identifier" required autoComplete="username" /></label>}
-        <label>Құпиясөз<input name="password" type="password" required minLength={register ? 4 : undefined}
+        <label>Құпиясөз<input name="password" type="password" required minLength={register ? 12 : undefined} maxLength={register ? 1024 : undefined}
           autoComplete={register ? 'new-password' : 'current-password'} /></label>
         {error && <p role="alert" className="error">{error}</p>}
         <button disabled={busy}>{busy ? 'Жүктелуде…' : register ? 'Тіркелу' : 'Кіру'}</button>
       </form>
-      <button className="quiet" onClick={() => { setRegister(!register); setError('') }}>
+      <button className="quiet" disabled={busy} onClick={() => { setRegister(!register); setError('') }}>
         {register ? 'Кіру бетіне оралу' : 'Студент ретінде тіркелу'}
       </button>
     </section>
@@ -69,7 +73,7 @@ function Empty() {
 
 function Table({ columns, rows }) {
   if (!rows.length) return <Empty />
-  return <div className="table-wrap"><table><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}</tr></thead>
+  return <div className="table-wrap" tabIndex={0} role="region" aria-label="Деректер кестесі"><table><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}</tr></thead>
     <tbody>{rows.map(({ id, values }) => <tr key={id}>{values.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
   </table></div>
 }
@@ -184,7 +188,7 @@ function Profile({ user, run }) {
       <h2>Құпиясөзді ауыстыру</h2>
       <label>Қазіргі құпиясөз<input name="current_password" type="password" required
         autoComplete="current-password" /></label>
-      <label>Жаңа құпиясөз<input name="new_password" type="password" required minLength={4}
+      <label>Жаңа құпиясөз<input name="new_password" type="password" required minLength={12} maxLength={1024}
         autoComplete="new-password" /></label>
       <button>Құпиясөзді сақтау</button>
     </form>
@@ -201,7 +205,7 @@ function Coaches({ coaches, run }) {
     }}>
       <h2>Жаттықтырушы қосу</h2>
       <AccountFields />
-      <label>Құпиясөз<input name="password" type="password" required minLength={4} autoComplete="new-password" /></label>
+      <label>Құпиясөз<input name="password" type="password" required minLength={12} maxLength={1024} autoComplete="new-password" /></label>
       <button>Аккаунт ашу</button>
     </form>
     <Table columns={['Аты-жөні', 'Логин', 'Email']} rows={coaches.map(coach => ({
@@ -234,28 +238,42 @@ function Workspace({ auth, onLogout, onProfile }) {
       else setError(exception.message)
     })
   }, [load, onLogout])
+  const pending = useRef(false)
   async function run(path, method, body) {
+    if (pending.current) return false
+    pending.current = true
     setBusy(true)
     setError('')
     setFeedback('')
     try {
       const result = await api(path, { token, method, data: body })
       if (path === 'auth/me') onProfile(result)
-      if (!path.startsWith('auth/')) await load()
       setFeedback('Өзгеріс сақталды.')
+      if (!path.startsWith('auth/')) {
+        try {
+          await load()
+        } catch (exception) {
+          if (exception.status === 401) onLogout()
+          else setError('Өзгеріс сақталды. Жаңа деректерді көру үшін бетті жаңартыңыз.')
+        }
+      }
       return true
     } catch (exception) {
       if (exception.status === 401) onLogout()
       setError(exception.message)
       return false
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
   return <>
     <header><div className="shell header"><Brand /><div className="header-user">
       <span>{user.name} · {roles[user.role]}</span>
-      <button className="quiet" onClick={() => api('auth/logout', { token, method: 'POST' }).finally(onLogout)}>Шығу</button>
+      <button className="quiet" onClick={() => api('auth/logout', { token, method: 'POST' }).then(onLogout).catch(exception => {
+        if (exception.status === 401) onLogout()
+        else setError('Шығу сәтсіз аяқталды. Қайта көріңіз.')
+      })}>Шығу</button>
     </div></div></header>
     <main className="shell">
       <nav aria-label="Бөлімдер">{Object.entries({ ...tabs[user.role], profile: 'Профиль' }).map(([key, label]) =>
@@ -266,7 +284,8 @@ function Workspace({ auth, onLogout, onProfile }) {
       {error && <p role="alert" className="error">{error}</p>}
       {feedback && <p role="status" className="success">{feedback}</p>}
       {!data && !error && <p role="status">Жүктелуде…</p>}
-      {data && <fieldset disabled={busy}>
+      {busy && <p role="status">Сақталуда…</p>}
+      {data && <fieldset disabled={busy} aria-busy={busy}>
         {tab === 'catalog' && <>
           {admin && <div className="panel summary"><span>Топтар <strong>{data.overview.groups}</strong></span>
             <span>Орындар <strong>{data.overview.occupied}/{data.overview.capacity}</strong></span>

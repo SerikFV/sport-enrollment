@@ -18,13 +18,14 @@ class Input(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
 
-Password = Annotated[str, StringConstraints(strip_whitespace=False, min_length=4)]
+ExistingPassword = Annotated[str, StringConstraints(strip_whitespace=False, min_length=4)]
+NewPassword = Annotated[str, StringConstraints(strip_whitespace=False, min_length=12, max_length=1024)]
 Username = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[\w.-]+$")]
 
 
 class Credentials(Input):
     identifier: str = Field(min_length=1, max_length=254, validation_alias=AliasChoices("identifier", "email"))
-    password: Password
+    password: ExistingPassword
 
 
 class Profile(Input):
@@ -40,20 +41,20 @@ class Profile(Input):
 
 class Register(Profile):
     username: Username | None = None
-    password: Password
+    password: NewPassword
 
 
 class CreateCoach(Profile):
-    password: Password
+    password: NewPassword
 
 
 class UpdateProfile(Profile):
-    current_password: Password
+    current_password: ExistingPassword
 
 
 class ChangePassword(Input):
-    current_password: Password
-    new_password: Password
+    current_password: ExistingPassword
+    new_password: NewPassword
 
 
 class UserView(BaseModel):
