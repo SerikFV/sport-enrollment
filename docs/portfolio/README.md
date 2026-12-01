@@ -1,6 +1,6 @@
 # Қорытынды портфолио
 
-[Қорытынды портфолио](FINAL_PORTFOLIO.md) · [Қабылдау](FINAL_ACCEPTANCE.md) · [Алынған сабақтар](LESSONS_LEARNED.md) · [Талаптар](../requirements/COURSE_REQUIREMENTS.md) · [Аудит](../audit/INITIAL_AUDIT.md) · [Бірізділік](../audit/CONSISTENCY_REPORT.md) · [Қорғау](DEFENSE.md) · [Өзін-өзі тексеру](VERIFICATION.md) · [Бір беттік статус](STATUS.md) · [PowerPoint](../../reports/final/sport-defense-task2.pptx) · [Word мәтіні](../../reports/final/sport-defense-notes-task2.docx)
+[Қорытынды портфолио](FINAL_PORTFOLIO.md) · [ЗЖ сәйкестендіру](LAB_ALIGNMENT_SUMMARY.md) · [Қабылдау](FINAL_ACCEPTANCE.md) · [Алынған сабақтар](LESSONS_LEARNED.md) · [Талаптар](../requirements/COURSE_REQUIREMENTS.md) · [Аудит](../audit/INITIAL_AUDIT.md) · [Бірізділік](../audit/CONSISTENCY_REPORT.md) · [Қорғау](DEFENSE.md) · [Өзін-өзі тексеру](VERIFICATION.md) · [Бір беттік статус](STATUS.md) · [PowerPoint](../../reports/final/sport-defense-task2.pptx) · [Word мәтіні](../../reports/final/sport-defense-notes-task2.docx)
 
 | ЗЖ | Нәтиже және ашық қабылдау шарты |
 |---|---|
@@ -8,8 +8,8 @@
 | [2. Жеткізу моделі](../labs/lab-02/README.md) | Hybrid және баламалар ADR-де. Projects күйін растау және реттеу қажет. |
 | [3. Бизнес-кейс](../labs/lab-03/README.md) | Charter мазмұны және есептелетін 3 жылдық жоспар бар. Демеуші бекітуі және нақты бастапқы өлшем жоқ. |
 | [4. Талаптар](../labs/lab-04/README.md) | Матрица, Story Map, 18 тарихша, 12 NFR бар. Екі сұхбат өткізілгені расталмаған. |
-| [5. WBS және релиз](../labs/lab-05/README.md) | WBS, релиз, тәуелділіктер, RACI, capacity гипотезасы дайын. Нақты мерзім дерегі күтілуде. |
-| [6. Monte Carlo](../labs/lab-06/README.md) | Қайталанатын синтетикалық есеп дайын. Тарихи throughput жетіспейді. |
+| [5. WBS және релиз](../labs/lab-05/README.md) | 6 бағыт, 18 пакет, 3 релиз. Capacity жоспары 119/110/9 сағ. Түпнұсқа CPM мен сөздік өрістері күтілуде. |
+| [6. Monte Carlo](../labs/lab-06/README.md) | Word үзіндісіндегі P50/P70/P85/P95 — 10/11/12/13 апта. Кейінгі GitHub моделі бөлек сақталды. |
 | [7. Тәуекелдер](../labs/lab-07/README.md) | RAID, STRIDE және деректер чек-листі бар. Ұйымның нақты сақтау саясаты бекітілмеді. |
 | [8. SOW, SLA, бюджет](../labs/lab-08/README.md) | Ұсынылған SLO, 12 айлық бюджет және орналастыру сценарийлері дайын. Нақты шығын және SLA қолтаңбасы жоқ. |
 | [9. Scrum және Kanban](../labs/lab-09/README.md) | Демо жоспарлар және метрика анықтамасы бар. Екі нақты спринт пен CFD үшін Projects оқиғалары керек. |
