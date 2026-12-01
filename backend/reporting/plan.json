@@ -1,0 +1,16 @@
+{
+  "directions": [
+    {"name": "Жоспарлау және талаптар", "weight": 15, "packages": ["Талаптар пакеті", "Story map және backlog", "ФЕТ спецификациясы"]},
+    {"name": "Архитектура және деректер", "weight": 15, "packages": ["PostgreSQL схемасы", "FastAPI архитектурасы", "React UI құрылымы"]},
+    {"name": "Негізгі жүйе", "weight": 30, "packages": ["Онлайн жазылу", "Топтарды басқару", "Топ толықтығын бақылау"]},
+    {"name": "Қатысу және кесте", "weight": 20, "packages": ["Жаттығу кестесі", "Қатысу есебі", "Хабарламалар"]},
+    {"name": "Сапа және енгізу", "weight": 10, "packages": ["Автотесттер", "UAT", "Deploy және monitoring"]},
+    {"name": "Жобаны басқару", "weight": 10, "packages": ["GitHub және спринттер", "RACI және тәуелділіктер", "Құжаттама және қорғау"]}
+  ],
+  "releases": [
+    {"id": "R1", "name": "Foundation & Enrollment", "weeks": "1–5", "milestone": "M1 · MVP demo"},
+    {"id": "R2", "name": "Groups & Attendance", "weeks": "6–10", "milestone": "M2 · Beta"},
+    {"id": "R3", "name": "Release & UAT", "weeks": "11–15", "milestone": "M3 · Final/UAT"}
+  ],
+  "capacity": {"available": 119, "planned": 110, "reserve": 9}
+}

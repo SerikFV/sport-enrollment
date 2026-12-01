@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
 import './style.css'
+
+const ProjectReports = lazy(() => import('./ProjectReports'))
 
 const days = ['Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма', 'Сенбі', 'Жексенбі']
 const statuses = { pending: 'Қаралуда', accepted: 'Қабылданды', rejected: 'Бас тартылды' }
@@ -10,7 +12,7 @@ const tabs = {
   student: { catalog: 'Секциялар', requests: 'Өтініштерім', schedule: 'Кесте', attendance: 'Қатысуым',
     notifications: 'Хабарламалар' },
   coach: { catalog: 'Топтарым', requests: 'Студенттер', schedule: 'Кесте', attendance: 'Қатысу' },
-  admin: { catalog: 'Секциялар мен топтар', requests: 'Өтініштер', schedule: 'Кесте', attendance: 'Қатысу', coaches: 'Жаттықтырушылар' },
+  admin: { catalog: 'Секциялар мен топтар', requests: 'Өтініштер', schedule: 'Кесте', attendance: 'Қатысу', coaches: 'Жаттықтырушылар', reports: 'Жобалық есептер' },
 }
 const processes = {
   sports: { name: 'Атауы', description: 'Сипаттама' },
@@ -283,9 +285,12 @@ function Workspace({ auth, onLogout, onProfile }) {
       <h1>{tab === 'profile' ? 'Профиль' : tabs[user.role][tab]}</h1>
       {error && <p role="alert" className="error">{error}</p>}
       {feedback && <p role="status" className="success">{feedback}</p>}
-      {!data && !error && <p role="status">Жүктелуде…</p>}
+      {tab === 'reports' && admin && <Suspense fallback={<p role="status">Есептер жүктелуде…</p>}>
+        <ProjectReports token={token} />
+      </Suspense>}
+      {!data && !error && tab !== 'reports' && <p role="status">Жүктелуде…</p>}
       {busy && <p role="status">Сақталуда…</p>}
-      {data && <fieldset disabled={busy} aria-busy={busy}>
+      {data && tab !== 'reports' && <fieldset disabled={busy} aria-busy={busy}>
         {tab === 'catalog' && <>
           {admin && <div className="panel summary"><span>Топтар <strong>{data.overview.groups}</strong></span>
             <span>Орындар <strong>{data.overview.occupied}/{data.overview.capacity}</strong></span>

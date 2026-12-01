@@ -72,8 +72,11 @@ foreach ($port in @($WebPort, $ApiPort)) {
     finally { $listener.Stop() }
 }
 
+$reportToken = $env:GITHUB_TOKEN
 Push-Location $backend
 try {
+    $env:GITHUB_TOKEN = $null
+    Write-Host 'Checking Python dependencies...'
     Invoke-Checked $python @('-m', 'pip', 'install', '--disable-pip-version-check', '-r', 'requirements.txt')
     $state = Join-Path $backend '.sport-local'
     New-Item -ItemType Directory -Path $state -Force | Out-Null
@@ -90,15 +93,20 @@ try {
         Set-Content -Path $keyPath -Value $key -Encoding ASCII
     }
     $env:DEMO_PASSWORD = (Get-Content -Raw $keyPath).Trim()
+    Write-Host 'Preparing the local database...'
     Invoke-Checked $python @('-m', 'alembic', 'upgrade', 'head')
     Invoke-Checked $python @('-m', 'app.seed')
 
     Set-Location $frontend
+    Write-Host 'Installing frontend dependencies...'
     Invoke-Checked $npm.Source @('ci')
+    Write-Host 'Starting the backend...'
+    $env:GITHUB_TOKEN = $reportToken
     $process = Start-Process -FilePath $python -WorkingDirectory $backend -PassThru -NoNewWindow `
         -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', "$ApiPort") `
         -RedirectStandardOutput (Join-Path $state 'backend.log') `
         -RedirectStandardError (Join-Path $state 'backend-error.log')
+    $env:GITHUB_TOKEN = $null
 
     $ready = $false
     for ($attempt = 0; $attempt -lt 30; $attempt++) {
@@ -119,6 +127,7 @@ try {
     Write-Host 'Press Ctrl+C to stop.'
     Invoke-Checked $node.Source @('node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', "$WebPort", '--strictPort')
 } finally {
+    $env:GITHUB_TOKEN = $reportToken
     if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -ErrorAction SilentlyContinue }
     Pop-Location
 }

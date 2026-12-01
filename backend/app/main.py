@@ -1,7 +1,7 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
-from typing import Annotated
+from typing import Annotated, Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -12,6 +12,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
+from reporting.api import collect_report, export_report
+from reporting.status_report import PLAN
 
 from . import models as m
 from . import schemas as s
@@ -445,3 +448,26 @@ def dashboard(db: Db, user: Actor):
     )).one()
     pending = db.scalar(select(func.count(m.Enrollment.id)).where(m.Enrollment.status == "pending"))
     return s.Dashboard(groups=count, occupied=occupied, capacity=capacity, pending=pending)
+
+
+@app.get("/api/admin/project-reports")
+def project_report(start: date, end: date, user: Actor, db: Db, response: Response, ai: bool = False):
+    require(user, "admin")
+    response.headers["Cache-Control"] = "no-store"
+    owner = user.id
+    db.commit()  # Release the auth transaction before network calls.
+    return collect_report(owner, start, end, ai)
+
+
+@app.get("/api/admin/project-reports/plan")
+def project_plan(user: Actor):
+    require(user, "admin")
+    return PLAN
+
+
+@app.get("/api/admin/project-reports/{report_id}/{kind}")
+def download_project_report(report_id: str, kind: Literal["json", "pdf", "xlsx"], user: Actor, db: Db):
+    require(user, "admin")
+    owner = user.id
+    db.commit()
+    return export_report(owner, report_id, kind)
