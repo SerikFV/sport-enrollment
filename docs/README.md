@@ -11,3 +11,10 @@
 - [5-ЗЖ толық есеп](labs/lab-05/FULL_REPORT.md) · [WBS](planning/WBS.md) · [Capacity](planning/CAPACITY.md)
 - [Талаптар](requirements/BACKLOG.md) · [Процесс](process/WORKFLOW.md) · [Тест стратегиясы](testing/TEST_STRATEGY.md)
 - [CI/CD](devops/CI_CD.md) · [RAID](risks/RAID.md) · [Бюджет](finance/BUDGET.md) · [Қорғау дәлелдері](audit/DEFENSE_EVIDENCE.md)
+
+## Эталонмен сәйкестік (1–15 ЗЖ)
+
+- [Оқытушының 15 эталонымен салыстыру, талаптар және қалған жұмыстар](audit/ETALON_1_15_ALIGNMENT.md)
+- [Алдыңғы сәйкестік аудиті](audit/LAB_VS_GITHUB_COMPARISON.md)
+
+Жұмыс күйі: талаптар салыстырылды. «Тексерілді» деген белгі сыртқы UAT, нақты deployment немесе орындалмаған эксперимент үшін қолданылмайды.
