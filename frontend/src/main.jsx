@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
+import '@fontsource-variable/manrope'
+import { ArrowUpRight, Grid2X2, CalendarDays, ClipboardList, Activity, Bell, UserRound, Users, ChartNoAxesCombined, LogOut, Zap, ArrowRight, ShieldCheck } from 'lucide-react'
 import './style.css'
 
 const ProjectReports = lazy(() => import('./ProjectReports'))
@@ -21,7 +23,7 @@ const processes = {
 }
 
 function Brand() {
-  return <div className="brand"><span aria-hidden="true">S</span> СПОРТ</div>
+  return <div className="brand"><span aria-hidden="true"><Zap size={23} fill="currentColor" /></span> СПОРТ</div>
 }
 
 export function Login({ onLogin }) {
@@ -48,9 +50,8 @@ export function Login({ onLogin }) {
     }
   }
   return <main className="login">
-    <section className="intro"><Brand /><h1>Спорт секциясына<br /> онлайн жазылыңыз</h1>
-      <p>Секцияны таңдаңыз, өтініш беріңіз және жаттығу кестесін бір жерден қараңыз.</p></section>
-    <section className="panel auth"><h2>{register ? 'Студентті тіркеу' : 'Жүйеге кіру'}</h2>
+    <section className="intro"><Brand /><div className="intro-copy"><span className="eyebrow">УНИВЕРСИТЕТТІК СПОРТ</span><h1>Өз ырғағыңды<br />тап. <em>Алға бас.</em></h1><p>Сенің командаң. Сенің алаңың. Секцияны таңдап, алғашқы жаттығуыңа қадам жаса.</p></div><div className="intro-bottom"><span>ҚОЗҒАЛЫС ОСЫ ЖЕРДЕН БАСТАЛАДЫ</span><ArrowUpRight size={32} /></div></section>
+    <section className="panel auth"><span className="eyebrow">СПОРТҚА ҚОШ КЕЛДІҢ</span><h2>{register ? 'Студентті тіркеу' : 'Жүйеге кіру'}</h2><p className="auth-subtitle">{register ? 'Жеке кабинетіңді ашып, командаңа қосыл.' : 'Жаттығулар мен командаң бір қадам жақын.'}</p>
       <form onSubmit={submit}>
         {register && <label>Аты-жөні<input name="name" required maxLength={100} autoComplete="name" /></label>}
         {register ? <>
@@ -60,7 +61,7 @@ export function Login({ onLogin }) {
         <label>Құпиясөз<input name="password" type="password" required minLength={register ? 12 : undefined} maxLength={register ? 1024 : undefined}
           autoComplete={register ? 'new-password' : 'current-password'} /></label>
         {error && <p role="alert" className="error">{error}</p>}
-        <button disabled={busy}>{busy ? 'Жүктелуде…' : register ? 'Тіркелу' : 'Кіру'}</button>
+        <button disabled={busy}>{busy ? 'Жүктелуде…' : register ? 'Тіркелу' : 'Кіру'}<ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <button className="quiet" disabled={busy} onClick={() => { setRegister(!register); setError('') }}>
         {register ? 'Кіру бетіне оралу' : 'Студент ретінде тіркелу'}
@@ -70,7 +71,7 @@ export function Login({ onLogin }) {
 }
 
 function Empty() {
-  return <p className="muted">Деректер әзірге жоқ.</p>
+  return <div className="empty-state"><ClipboardList size={30} /><p>Деректер әзірге жоқ.</p></div>
 }
 
 function Table({ columns, rows }) {
@@ -270,20 +271,21 @@ function Workspace({ auth, onLogout, onProfile }) {
       setBusy(false)
     }
   }
-  return <>
+  const navigationIcons = { catalog: Grid2X2, requests: ClipboardList, schedule: CalendarDays, attendance: Activity, notifications: Bell, coaches: Users, reports: ChartNoAxesCombined, profile: UserRound }
+  return <div className="workspace">
     <header><div className="shell header"><Brand /><div className="header-user">
-      <span>{user.name} · {roles[user.role]}</span>
+      <div className="user-avatar">{user.name.slice(0, 1)}</div><span>{user.name}<small>{roles[user.role]}</small></span>
       <button className="quiet" onClick={() => api('auth/logout', { token, method: 'POST' }).then(onLogout).catch(exception => {
         if (exception.status === 401) onLogout()
         else setError('Шығу сәтсіз аяқталды. Қайта көріңіз.')
-      })}>Шығу</button>
+      })}><LogOut size={16} aria-hidden="true" />Шығу</button>
     </div></div></header>
     <main className="shell">
       <nav aria-label="Бөлімдер">{Object.entries({ ...tabs[user.role], profile: 'Профиль' }).map(([key, label]) =>
         <button key={key} aria-current={key === tab ? 'page' : undefined} onClick={() => {
           setTab(key); setError(''); setFeedback('')
-        }}>{label}</button>)}</nav>
-      <h1>{tab === 'profile' ? 'Профиль' : tabs[user.role][tab]}</h1>
+        }}>{(() => { const Icon = navigationIcons[key]; return <Icon size={19} aria-hidden="true" /> })()}{label}</button>)}</nav>
+      <div className="page-heading"><div><span className="eyebrow">{roles[user.role]} КАБИНЕТІ</span><h1>{tab === 'profile' ? 'Профиль' : tabs[user.role][tab]}</h1></div><span className="workspace-date">{new Intl.DateTimeFormat('kk-KZ', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</span></div>
       {error && <p role="alert" className="error">{error}</p>}
       {feedback && <p role="status" className="success">{feedback}</p>}
       {tab === 'reports' && admin && <Suspense fallback={<p role="status">Есептер жүктелуде…</p>}>
@@ -293,6 +295,8 @@ function Workspace({ auth, onLogout, onProfile }) {
       {busy && <p role="status">Сақталуда…</p>}
       {data && tab !== 'reports' && <fieldset disabled={busy} aria-busy={busy}>
         {tab === 'catalog' && <>
+          <section className="catalog-hero"><div><span className="eyebrow">БІРГЕ. КҮШТІРЕК.</span><h2>{student ? 'Келесі қадамың — спорт.' : admin ? 'Командаға бағыт бер.' : 'Жеңіске бірге жетеміз.'}</h2><p>{student ? 'Өзіңе ұнайтын секцияны тауып, командаңа қосыл.' : 'Секциялар, жаттығулар және қатысу — бәрі бір жерде.'}</p><span className="hero-caption"><ShieldCheck size={16} /> Университеттің спорт қауымдастығы</span></div></section>
+          <div className="catalog-heading"><h2>{student ? 'Секцияңды таңда' : 'Спорт топтары'}</h2><span>{data.groups.length} топ</span></div>
           {admin && <div className="panel summary"><span>Топтар <strong>{data.overview.groups}</strong></span>
             <span>Орындар <strong>{data.overview.occupied}/{data.overview.capacity}</strong></span>
             <span>Қаралуда <strong>{data.overview.pending}</strong></span>
@@ -305,6 +309,7 @@ function Workspace({ auth, onLogout, onProfile }) {
           <div className="cards">{data.groups.map(row => {
             const application = data.enrollments.find(item => item.sport === row.sport)
             return <article className="panel card" key={row.id}>
+              <div className={`sport-photo sport-${row.sport.includes('Баскет') ? 'basketball' : row.sport.includes('теннис') ? 'tennis' : 'volleyball'}`}><span className="photo-tag">{row.active ? 'Тіркелу ашық' : 'Тіркелу жабық'}</span></div><div className="card-content">
               <span className="tag">{row.sport}</span><h2>{row.name}</h2>
               <p>{data.sports.find(sport => sport.id === row.sport_id)?.description}</p>
               <p><strong>{row.coach}</strong></p>
@@ -318,12 +323,12 @@ function Workspace({ auth, onLogout, onProfile }) {
                 {application ? statuses[application.status] : 'Өтініш беру'}
               </button>}
               {admin && <Editor kind="groups" row={row} data={data} run={run} />}
-            </article>
+              </div></article>
           })}</div>
         </>}
         {tab === 'requests' && <Table columns={['Студент', 'Топ', 'Күйі', 'Себебі', ...(admin ? ['Әрекет'] : [])]}
           rows={data.enrollments.map(row => ({ id: row.id, values: [row.student, row.group,
-            <span className="tag">{statuses[row.status]}</span>, row.reason || '—',
+            <span className={`tag status-${row.status}`}>{statuses[row.status]}</span>, row.reason || '—',
             ...(admin ? [row.status === 'pending' ? <Decision id={row.id} run={run} /> : '—'] : [])],
           }))} />}
         {tab === 'schedule' && <>
@@ -344,8 +349,9 @@ function Workspace({ auth, onLogout, onProfile }) {
           ? <ul className="messages">{data.notifications.map(row => <li className="panel" key={row.id}>{row.message}</li>)}</ul>
           : <Empty />)}
       </fieldset>}
+      <footer className="workspace-footer"><Brand /><span>Сенің энергияң. Сенің командаң.</span></footer>
     </main>
-  </>
+  </div>
 }
 
 function App() {
