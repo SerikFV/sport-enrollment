@@ -12,7 +12,7 @@ Verification Log: дерек көзін, кезең шегін, ашылған/�
 
 ## Екі кезеңді қайта орындау
 
-Әр нақты sprint терезесі үшін `python scripts/status_report.py --branch feat/complete-sport-platform --start YYYY-MM-DD --end YYYY-MM-DD --output reports/final/sprint-N` орындаңыз. Бұл JSON және Markdown құрады. Кезең шекарасы UTC, соңғы күн кірмейді. Label статусы — сұрау сәтіндегі күй. Кейін өзгерген Issues үшін арнайы оқиға экспорты қажет.
+Әр нақты sprint терезесі үшін `python scripts/status_report.py --branch main --start YYYY-MM-DD --end YYYY-MM-DD --output reports/final/sprint-N` орындаңыз. Бұл JSON және Markdown құрады. Кезең шекарасы UTC, соңғы күн кірмейді. Label статусы — сұрау сәтіндегі күй. Кейін өзгерген Issues үшін арнайы оқиға экспорты қажет.
 
 Ollama үшін `python scripts/pm_assistant.py --facts reports/final/sprint-N.json --model MODEL --output reports/final/sprint-N-ai`. V1/V2 бөлек JSON-да шикі жауап, модель, тұжырымдар, қате, генерация және тексеру уақыты жазылады. Тек бастапқы фактілердің дәл сөйлемдеріне сай нәтиже Markdown ретінде сақталады. Құрал жоқ көрсеткішті ойдан қоспайды.
 
@@ -38,7 +38,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Sport.ps1
 
 Сайт — `http://127.0.0.1:5173`. Демо әкімші `admin@example.test` және жергілікті `backend/.sport-local/demo-password.txt` құпиясөзі қолданылады. Docker арқылы негізгі README-дегі қалыпты Compose іске қосу қадамдары жарамды.
 
-Ашық репозиторий рұқсат бергенде сервер анонимді GitHub API сұрауын пайдаланады. `GITHUB_TOKEN` қажет болса, оны іске қосар алдында құпия backend environment variable ретінде орнату керек. HTML, React күйі, API жауабы және экспортта токен болмайды. Docker оны backend контейнеріне ғана береді. Әдепкі `SPORT_REPORT_REPOSITORY=SerikFV/sport-enrollment`, `SPORT_REPORT_BRANCH=feat/complete-sport-platform`. Репозиторий мен branch браузер сұрауларынан өзгертілмейді.
+Ашық репозиторий рұқсат бергенде сервер анонимді GitHub API сұрауын пайдаланады. `GITHUB_TOKEN` қажет болса, оны іске қосар алдында құпия backend environment variable ретінде орнату керек. HTML, React күйі, API жауабы және экспортта токен болмайды. Docker оны backend контейнеріне ғана береді. Әдепкі `SPORT_REPORT_REPOSITORY=SerikFV/sport-enrollment`, `SPORT_REPORT_BRANCH=main`. Репозиторий мен branch браузер сұрауларынан өзгертілмейді.
 
 Спринт үшін `SPORT_PROJECT_ID` (Project V2 node ID), `SPORT_ITERATION_ID` және Projects оқу құқығы бар `GITHUB_TOKEN` қажет. `SPORT_ITERATION_FIELD`, `SPORT_STATUS_FIELD`, `SPORT_DONE_STATUS` әдепкіде Iteration, Status, Done. Мақсатты `SPORT_SPRINT_GOAL` арқылы нақты итерацияның құжатталған мақсаты болғанда беруге болады.
 
@@ -48,12 +48,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Sport.ps1
 
 PDF — A4 және ендірілген DejaVu Sans. Excel-де KPI, Issues, Commits және Risks парақтары бар. JSON құрылымды деректі сақтайды. Үшеуі де әкімші үшін жасалған бір серверлік есепті пайдаланады. Жүктеу сілтемесінің серверлік мерзімі 15 минут, сервер қайта қосылғанда немесе кэш толғанда есепті қайта жаңарту керек.
 
-Апталық GitHub Actions дүйсенбі сайын **09:00 Қызылорда уақытымен** (04:00 UTC) соңғы толық жеті күнді JSON, Markdown және PDF артефактіне жинайды. Қажет branch `SPORT_REPORT_BRANCH` repository variable арқылы таңдалады. API қатесінде жұмыс сәтсіз аяқталады. Workflow жұмыс тармағында болғандықтан әдепкі тармақтағы кесте әлі іске қосылмайды. [Апталық workflow](../../.github/workflows/status.yml).
+Апталық GitHub Actions дүйсенбі сайын **09:00 Қызылорда уақытымен** (04:00 UTC) соңғы толық жеті күнді JSON, Markdown және PDF артефактіне жинайды. Қажет branch `SPORT_REPORT_BRANCH` repository variable арқылы таңдалады. API қатесінде жұмыс сәтсіз аяқталады. Workflow main тармағында орналасқан. Келесі жоспарлы іске қосылым осы өзгерістен кейін бөлек тексеріледі. [Апталық workflow](../../.github/workflows/status.yml).
 
 Жергілікті CLI мысалы:
 
 ```powershell
-.\backend\.venv\Scripts\python.exe .\scripts\status_report.py --branch feat/complete-sport-platform --output reports/final/local-status
+.\backend\.venv\Scripts\python.exe .\scripts\status_report.py --branch main --output reports/final/local-status
 ```
 
 Автоматты дәлел: [API және экспорт сынақтары](../../backend/tests/test_project_reports.py), [браузер сценарийлері](../../frontend/e2e/project-reports.spec.js). Қорғауда кезеңді ауыстырып, графиктерді, Risk кестесін және бір PDF ашыңыз. API қолжетімсіз болса, нақты дерек бос екенін және WBS-тің жоспар ретінде көрінетінін көрсетіңіз.

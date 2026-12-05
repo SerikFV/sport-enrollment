@@ -1,0 +1,344 @@
+{
+  "repository": "SerikFV/sport-enrollment",
+  "branch": "main",
+  "start": "2026-11-28",
+  "end": "2026-11-30",
+  "start_utc": "2026-11-27T19:00:00+00:00",
+  "end_utc_exclusive": "2026-11-30T19:00:00+00:00",
+  "timezone": "Asia/Qyzylorda",
+  "generated_at": "2026-12-05T21:23:33+05:00",
+  "opened": [],
+  "closed": [],
+  "commits": [
+    "4d90f8ac2e1d6f95b0fb20b88f19b9108d4a98b9",
+    "894d2dc042da01e98c411a7d3326e07f70c2df67",
+    "53bed281e6bd14b3572183b58f5d76a8ad8b91cd",
+    "d7560ca14e7194c25969556638b0e5aaa92c0d82",
+    "bb206e943f770721ef6b8ca22552eabf176b1b8f",
+    "a649f55a3a2fb11a6464b912bf63306612789f9d",
+    "c7158c24647a431d20e2eec6783e29d5d94f089a",
+    "fd575ab1ff9f271ae637e0ccd2189bd80be43d74",
+    "8a3d3438259be165a2c0f7279f4b1182261dca29",
+    "2397b604303f3e4400fc49c6e6e44280f85c0e40",
+    "e18bf7fb038a67b2a8223a36caa435a05d025e25",
+    "daf0a9a8aecee63ec018f78f79935a3c143fefdc",
+    "e8349a8b5302348ffab719641a5dbe1b90460c22",
+    "29657e64f79d9f981a5cc755828420d9d9742717",
+    "89b8698f665e7325e4e86ceea2003954e3514ba2",
+    "f62406c11160fb20ce847396e625206b5bae25e6",
+    "51c3e0142a678ea20841e9a37b53eb817948b64e"
+  ],
+  "risk_flags": [],
+  "issues": [
+    {
+      "number": 10,
+      "title": "[Task] CI/CD және deploy",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:50Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:50Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/10"
+    },
+    {
+      "number": 9,
+      "title": "[Feature] Қатысу есебі",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:29Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:29Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/9"
+    },
+    {
+      "number": 8,
+      "title": "[Feature] Хабарламалар",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:15Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:15Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/8"
+    },
+    {
+      "number": 7,
+      "title": "[Feature] Жаттығу кестесі",
+      "state": "open",
+      "created_at": "2026-10-12T19:31:36Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:31:36Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/7"
+    },
+    {
+      "number": 6,
+      "title": "[Feature] Топ толықтығын бақылау",
+      "state": "open",
+      "created_at": "2026-10-12T19:30:12Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:30:12Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/6"
+    },
+    {
+      "number": 5,
+      "title": "[Docs] README жаңарту",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:36Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:36Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/5"
+    },
+    {
+      "number": 4,
+      "title": "[Task] Пайдаланушы интерфейсін жасау",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:30Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:30Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/4"
+    },
+    {
+      "number": 3,
+      "title": "[Task] Деректер базасын жасау",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:21Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:21Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/3"
+    },
+    {
+      "number": 2,
+      "title": "[Feature] Топтарды басқару",
+      "state": "open",
+      "created_at": "2026-09-22T08:55:29Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T08:55:29Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/2"
+    },
+    {
+      "number": 1,
+      "title": "[Feature] Онлайн жазылу формасы",
+      "state": "open",
+      "created_at": "2026-09-22T08:53:19Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T08:53:19Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/1"
+    }
+  ],
+  "commit_details": [
+    {
+      "sha": "4d90f8ac2e1d6f95b0fb20b88f19b9108d4a98b9",
+      "at": "2026-11-28T17:20:21Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/4d90f8ac2e1d6f95b0fb20b88f19b9108d4a98b9"
+    },
+    {
+      "sha": "894d2dc042da01e98c411a7d3326e07f70c2df67",
+      "at": "2026-11-28T17:04:41Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/894d2dc042da01e98c411a7d3326e07f70c2df67"
+    },
+    {
+      "sha": "53bed281e6bd14b3572183b58f5d76a8ad8b91cd",
+      "at": "2026-11-28T17:02:17Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/53bed281e6bd14b3572183b58f5d76a8ad8b91cd"
+    },
+    {
+      "sha": "d7560ca14e7194c25969556638b0e5aaa92c0d82",
+      "at": "2026-11-28T16:56:08Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/d7560ca14e7194c25969556638b0e5aaa92c0d82"
+    },
+    {
+      "sha": "bb206e943f770721ef6b8ca22552eabf176b1b8f",
+      "at": "2026-11-28T16:50:55Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/bb206e943f770721ef6b8ca22552eabf176b1b8f"
+    },
+    {
+      "sha": "a649f55a3a2fb11a6464b912bf63306612789f9d",
+      "at": "2026-11-28T16:28:12Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/a649f55a3a2fb11a6464b912bf63306612789f9d"
+    },
+    {
+      "sha": "c7158c24647a431d20e2eec6783e29d5d94f089a",
+      "at": "2026-11-28T16:03:58Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/c7158c24647a431d20e2eec6783e29d5d94f089a"
+    },
+    {
+      "sha": "fd575ab1ff9f271ae637e0ccd2189bd80be43d74",
+      "at": "2026-11-28T15:54:33Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/fd575ab1ff9f271ae637e0ccd2189bd80be43d74"
+    },
+    {
+      "sha": "8a3d3438259be165a2c0f7279f4b1182261dca29",
+      "at": "2026-11-28T15:43:04Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/8a3d3438259be165a2c0f7279f4b1182261dca29"
+    },
+    {
+      "sha": "2397b604303f3e4400fc49c6e6e44280f85c0e40",
+      "at": "2026-11-28T15:42:41Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/2397b604303f3e4400fc49c6e6e44280f85c0e40"
+    },
+    {
+      "sha": "e18bf7fb038a67b2a8223a36caa435a05d025e25",
+      "at": "2026-11-28T15:42:40Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/e18bf7fb038a67b2a8223a36caa435a05d025e25"
+    },
+    {
+      "sha": "daf0a9a8aecee63ec018f78f79935a3c143fefdc",
+      "at": "2026-11-28T15:41:39Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/daf0a9a8aecee63ec018f78f79935a3c143fefdc"
+    },
+    {
+      "sha": "e8349a8b5302348ffab719641a5dbe1b90460c22",
+      "at": "2026-11-28T15:37:19Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/e8349a8b5302348ffab719641a5dbe1b90460c22"
+    },
+    {
+      "sha": "29657e64f79d9f981a5cc755828420d9d9742717",
+      "at": "2026-11-28T15:33:35Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/29657e64f79d9f981a5cc755828420d9d9742717"
+    },
+    {
+      "sha": "89b8698f665e7325e4e86ceea2003954e3514ba2",
+      "at": "2026-11-28T15:31:40Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/89b8698f665e7325e4e86ceea2003954e3514ba2"
+    },
+    {
+      "sha": "f62406c11160fb20ce847396e625206b5bae25e6",
+      "at": "2026-11-28T15:31:29Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/f62406c11160fb20ce847396e625206b5bae25e6"
+    },
+    {
+      "sha": "51c3e0142a678ea20841e9a37b53eb817948b64e",
+      "at": "2026-11-28T15:26:23Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/51c3e0142a678ea20841e9a37b53eb817948b64e"
+    }
+  ],
+  "risks": [],
+  "kpi": {
+    "closed": 0,
+    "open": 10,
+    "commits": 17,
+    "risks": 0
+  },
+  "issue_activity": {
+    "opened": 0,
+    "closed": 0
+  },
+  "commit_daily": [
+    {
+      "date": "2026-11-28",
+      "count": 17
+    },
+    {
+      "date": "2026-11-29",
+      "count": 0
+    },
+    {
+      "date": "2026-11-30",
+      "count": 0
+    }
+  ],
+  "commit_weekly": [
+    {
+      "date": "2026-11-23",
+      "count": 17
+    },
+    {
+      "date": "2026-11-30",
+      "count": 0
+    }
+  ],
+  "sources": {
+    "issues": "https://github.com/SerikFV/sport-enrollment/issues",
+    "commits": "https://github.com/SerikFV/sport-enrollment/commits/main",
+    "plan": "https://github.com/SerikFV/sport-enrollment/blob/e31107d/docs/portfolio/DELIVERY.md"
+  },
+  "plan": {
+    "directions": [
+      {
+        "name": "Жоспарлау және талаптар",
+        "weight": 15,
+        "packages": [
+          "Талаптар пакеті",
+          "Story map және backlog",
+          "ФЕТ спецификациясы"
+        ]
+      },
+      {
+        "name": "Архитектура және деректер",
+        "weight": 15,
+        "packages": [
+          "PostgreSQL схемасы",
+          "FastAPI архитектурасы",
+          "React UI құрылымы"
+        ]
+      },
+      {
+        "name": "Негізгі жүйе",
+        "weight": 30,
+        "packages": [
+          "Онлайн жазылу",
+          "Топтарды басқару",
+          "Топ толықтығын бақылау"
+        ]
+      },
+      {
+        "name": "Қатысу және кесте",
+        "weight": 20,
+        "packages": [
+          "Жаттығу кестесі",
+          "Қатысу есебі",
+          "Хабарламалар"
+        ]
+      },
+      {
+        "name": "Сапа және енгізу",
+        "weight": 10,
+        "packages": [
+          "Автотесттер",
+          "UAT",
+          "Deploy және monitoring"
+        ]
+      },
+      {
+        "name": "Жобаны басқару",
+        "weight": 10,
+        "packages": [
+          "GitHub және спринттер",
+          "RACI және тәуелділіктер",
+          "Құжаттама және қорғау"
+        ]
+      }
+    ],
+    "releases": [
+      {
+        "id": "R1",
+        "name": "Foundation & Enrollment",
+        "weeks": "1–5",
+        "milestone": "M1 · MVP demo"
+      },
+      {
+        "id": "R2",
+        "name": "Groups & Attendance",
+        "weeks": "6–10",
+        "milestone": "M2 · Beta"
+      },
+      {
+        "id": "R3",
+        "name": "Release & UAT",
+        "weeks": "11–15",
+        "milestone": "M3 · Final/UAT"
+      }
+    ],
+    "capacity": {
+      "available": 119,
+      "planned": 110,
+      "reserve": 9
+    }
+  }
+}

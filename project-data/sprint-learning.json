@@ -1,0 +1,145 @@
+{
+  "event_source": "project-data/sprint-learning.csv",
+  "sprints": [
+    {
+      "start_utc": "2026-11-10T00:00:00+00:00",
+      "end_utc_exclusive": "2026-11-17T00:00:00+00:00",
+      "throughput": 2,
+      "done_issue_ids": [
+        "US-01",
+        "US-02"
+      ],
+      "wip_at_end": 1,
+      "cycle_time_hours_median": 48.0,
+      "cycle_time_sample_size": 2,
+      "cfd": [
+        {
+          "day": "2026-11-10",
+          "Backlog": 0,
+          "Ready": 2,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 0
+        },
+        {
+          "day": "2026-11-11",
+          "Backlog": 0,
+          "Ready": 2,
+          "In Progress": 0,
+          "Review": 1,
+          "Done": 0
+        },
+        {
+          "day": "2026-11-12",
+          "Backlog": 0,
+          "Ready": 1,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 1
+        },
+        {
+          "day": "2026-11-13",
+          "Backlog": 0,
+          "Ready": 1,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 1
+        },
+        {
+          "day": "2026-11-14",
+          "Backlog": 0,
+          "Ready": 1,
+          "In Progress": 0,
+          "Review": 0,
+          "Done": 2
+        },
+        {
+          "day": "2026-11-15",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 2
+        },
+        {
+          "day": "2026-11-16",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 2
+        }
+      ]
+    },
+    {
+      "start_utc": "2026-11-17T00:00:00+00:00",
+      "end_utc_exclusive": "2026-11-24T00:00:00+00:00",
+      "throughput": 2,
+      "done_issue_ids": [
+        "US-03",
+        "US-08"
+      ],
+      "wip_at_end": 1,
+      "cycle_time_hours_median": 36.0,
+      "cycle_time_sample_size": 2,
+      "cfd": [
+        {
+          "day": "2026-11-17",
+          "Backlog": 0,
+          "Ready": 1,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 3
+        },
+        {
+          "day": "2026-11-18",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 4
+        },
+        {
+          "day": "2026-11-19",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 4
+        },
+        {
+          "day": "2026-11-20",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 1,
+          "Review": 0,
+          "Done": 4
+        },
+        {
+          "day": "2026-11-21",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 0,
+          "Review": 1,
+          "Done": 4
+        },
+        {
+          "day": "2026-11-22",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 0,
+          "Review": 1,
+          "Done": 4
+        },
+        {
+          "day": "2026-11-23",
+          "Backlog": 0,
+          "Ready": 0,
+          "In Progress": 0,
+          "Review": 1,
+          "Done": 4
+        }
+      ]
+    }
+  ]
+}

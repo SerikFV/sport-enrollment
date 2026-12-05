@@ -1,0 +1,65 @@
+{
+  "basis": "planning_assumptions_not_actuals",
+  "currency": "KZT",
+  "discount_rate": 0.12,
+  "weekly_delay_loss": 15000,
+  "monthly_opex": 5000,
+  "options": {
+    "status_quo": {
+      "initial": 0,
+      "annual_operation": 0,
+      "annual_benefit": 0,
+      "tco": 0,
+      "roi_pct": null,
+      "npv": 0.0,
+      "payback_months": null
+    },
+    "buy": {
+      "initial": 300000,
+      "annual_operation": 180000,
+      "annual_benefit": 450000,
+      "tco": 840000,
+      "roi_pct": 60.71,
+      "npv": 348494.44,
+      "payback_months": 13.33
+    },
+    "build": {
+      "initial": 180000,
+      "annual_operation": 60000,
+      "annual_benefit": 540000,
+      "tco": 360000,
+      "roi_pct": 350.0,
+      "npv": 972879.01,
+      "payback_months": 4.5
+    },
+    "shared_system": {
+      "initial": 140000,
+      "annual_operation": 110000,
+      "annual_benefit": 360000,
+      "tco": 470000,
+      "roi_pct": 129.79,
+      "npv": 460457.82,
+      "payback_months": 6.72
+    }
+  },
+  "sensitivity": {
+    "cost_plus_30_pct": {
+      "initial": 234000,
+      "annual_operation": 78000,
+      "annual_benefit": 540000,
+      "tco": 468000,
+      "roi_pct": 246.15,
+      "npv": 875646.05,
+      "payback_months": 6.08
+    },
+    "benefit_minus_50_pct": {
+      "initial": 180000,
+      "annual_operation": 60000,
+      "annual_benefit": 270000,
+      "tco": 360000,
+      "roi_pct": 125.0,
+      "npv": 324384.57,
+      "payback_months": 10.29
+    }
+  }
+}

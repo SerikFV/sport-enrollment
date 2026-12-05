@@ -1,0 +1,20 @@
+{
+  "target": "tracked files from main 4e9d359",
+  "version": "0.69.3",
+  "targets": [
+    {
+      "type": "pip",
+      "count": 0
+    },
+    {
+      "type": "npm",
+      "count": 0
+    }
+  ],
+  "gitleaks": {
+    "version": "8.28.0",
+    "scanned_commits": 29,
+    "findings": 0,
+    "redacted": true
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "repository": "SerikFV/sport-enrollment",
+  "branch": "main",
+  "start": "2026-12-01",
+  "end": "2026-12-05",
+  "start_utc": "2026-11-30T19:00:00+00:00",
+  "end_utc_exclusive": "2026-12-05T19:00:00+00:00",
+  "timezone": "Asia/Qyzylorda",
+  "generated_at": "2026-12-05T21:23:34+05:00",
+  "opened": [],
+  "closed": [],
+  "commits": [
+    "4e9d359155f69b97d4700b94bcab6d451484e432",
+    "9fc5d8bb55459b64c19558638c675e684ca43dfa",
+    "757c91f55cbc3b3733e46681da16974e14e105a2",
+    "bece0edb2c4eaff697c5c308f7afb1c0230f707d",
+    "c7aa5d5bfcf13eda2d0e57e3567cead75cfd0498",
+    "e31107d2be1c6dce544366ad99dafb6c9c3ef7ad"
+  ],
+  "risk_flags": [],
+  "issues": [
+    {
+      "number": 10,
+      "title": "[Task] CI/CD және deploy",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:50Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:50Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/10"
+    },
+    {
+      "number": 9,
+      "title": "[Feature] Қатысу есебі",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:29Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:29Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/9"
+    },
+    {
+      "number": 8,
+      "title": "[Feature] Хабарламалар",
+      "state": "open",
+      "created_at": "2026-10-12T19:32:15Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:32:15Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/8"
+    },
+    {
+      "number": 7,
+      "title": "[Feature] Жаттығу кестесі",
+      "state": "open",
+      "created_at": "2026-10-12T19:31:36Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:31:36Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/7"
+    },
+    {
+      "number": 6,
+      "title": "[Feature] Топ толықтығын бақылау",
+      "state": "open",
+      "created_at": "2026-10-12T19:30:12Z",
+      "closed_at": null,
+      "updated_at": "2026-10-12T19:30:12Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/6"
+    },
+    {
+      "number": 5,
+      "title": "[Docs] README жаңарту",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:36Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:36Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/5"
+    },
+    {
+      "number": 4,
+      "title": "[Task] Пайдаланушы интерфейсін жасау",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:30Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:30Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/4"
+    },
+    {
+      "number": 3,
+      "title": "[Task] Деректер базасын жасау",
+      "state": "open",
+      "created_at": "2026-09-22T09:01:21Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T09:01:21Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/3"
+    },
+    {
+      "number": 2,
+      "title": "[Feature] Топтарды басқару",
+      "state": "open",
+      "created_at": "2026-09-22T08:55:29Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T08:55:29Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/2"
+    },
+    {
+      "number": 1,
+      "title": "[Feature] Онлайн жазылу формасы",
+      "state": "open",
+      "created_at": "2026-09-22T08:53:19Z",
+      "closed_at": null,
+      "updated_at": "2026-09-22T08:53:19Z",
+      "labels": [],
+      "url": "https://github.com/SerikFV/sport-enrollment/issues/1"
+    }
+  ],
+  "commit_details": [
+    {
+      "sha": "4e9d359155f69b97d4700b94bcab6d451484e432",
+      "at": "2026-12-05T16:12:34Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/4e9d359155f69b97d4700b94bcab6d451484e432"
+    },
+    {
+      "sha": "9fc5d8bb55459b64c19558638c675e684ca43dfa",
+      "at": "2026-12-05T16:12:13Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/9fc5d8bb55459b64c19558638c675e684ca43dfa"
+    },
+    {
+      "sha": "757c91f55cbc3b3733e46681da16974e14e105a2",
+      "at": "2026-12-05T15:57:34Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/757c91f55cbc3b3733e46681da16974e14e105a2"
+    },
+    {
+      "sha": "bece0edb2c4eaff697c5c308f7afb1c0230f707d",
+      "at": "2026-12-05T15:54:46Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/bece0edb2c4eaff697c5c308f7afb1c0230f707d"
+    },
+    {
+      "sha": "c7aa5d5bfcf13eda2d0e57e3567cead75cfd0498",
+      "at": "2026-12-01T12:58:51Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/c7aa5d5bfcf13eda2d0e57e3567cead75cfd0498"
+    },
+    {
+      "sha": "e31107d2be1c6dce544366ad99dafb6c9c3ef7ad",
+      "at": "2026-12-01T12:33:53Z",
+      "url": "https://github.com/SerikFV/sport-enrollment/commit/e31107d2be1c6dce544366ad99dafb6c9c3ef7ad"
+    }
+  ],
+  "risks": [],
+  "kpi": {
+    "closed": 0,
+    "open": 10,
+    "commits": 6,
+    "risks": 0
+  },
+  "issue_activity": {
+    "opened": 0,
+    "closed": 0
+  },
+  "commit_daily": [
+    {
+      "date": "2026-12-01",
+      "count": 2
+    },
+    {
+      "date": "2026-12-02",
+      "count": 0
+    },
+    {
+      "date": "2026-12-03",
+      "count": 0
+    },
+    {
+      "date": "2026-12-04",
+      "count": 0
+    },
+    {
+      "date": "2026-12-05",
+      "count": 4
+    }
+  ],
+  "commit_weekly": [
+    {
+      "date": "2026-11-30",
+      "count": 6
+    }
+  ],
+  "sources": {
+    "issues": "https://github.com/SerikFV/sport-enrollment/issues",
+    "commits": "https://github.com/SerikFV/sport-enrollment/commits/main",
+    "plan": "https://github.com/SerikFV/sport-enrollment/blob/e31107d/docs/portfolio/DELIVERY.md"
+  },
+  "plan": {
+    "directions": [
+      {
+        "name": "Жоспарлау және талаптар",
+        "weight": 15,
+        "packages": [
+          "Талаптар пакеті",
+          "Story map және backlog",
+          "ФЕТ спецификациясы"
+        ]
+      },
+      {
+        "name": "Архитектура және деректер",
+        "weight": 15,
+        "packages": [
+          "PostgreSQL схемасы",
+          "FastAPI архитектурасы",
+          "React UI құрылымы"
+        ]
+      },
+      {
+        "name": "Негізгі жүйе",
+        "weight": 30,
+        "packages": [
+          "Онлайн жазылу",
+          "Топтарды басқару",
+          "Топ толықтығын бақылау"
+        ]
+      },
+      {
+        "name": "Қатысу және кесте",
+        "weight": 20,
+        "packages": [
+          "Жаттығу кестесі",
+          "Қатысу есебі",
+          "Хабарламалар"
+        ]
+      },
+      {
+        "name": "Сапа және енгізу",
+        "weight": 10,
+        "packages": [
+          "Автотесттер",
+          "UAT",
+          "Deploy және monitoring"
+        ]
+      },
+      {
+        "name": "Жобаны басқару",
+        "weight": 10,
+        "packages": [
+          "GitHub және спринттер",
+          "RACI және тәуелділіктер",
+          "Құжаттама және қорғау"
+        ]
+      }
+    ],
+    "releases": [
+      {
+        "id": "R1",
+        "name": "Foundation & Enrollment",
+        "weeks": "1–5",
+        "milestone": "M1 · MVP demo"
+      },
+      {
+        "id": "R2",
+        "name": "Groups & Attendance",
+        "weeks": "6–10",
+        "milestone": "M2 · Beta"
+      },
+      {
+        "id": "R3",
+        "name": "Release & UAT",
+        "weeks": "11–15",
+        "milestone": "M3 · Final/UAT"
+      }
+    ],
+    "capacity": {
+      "available": 119,
+      "planned": 110,
+      "reserve": 9
+    }
+  }
+}

@@ -1,33 +1,58 @@
-"""Bootstrap completed work per week using synthetic history by default."""
+"""Bootstrap completed work per week using a labeled throughput series."""
 import argparse
 import csv
 import json
 import math
 import random
+from collections import Counter
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--history", help="CSV containing a throughput column, one row per week")
-parser.add_argument("--remaining", default=24, type=int)
-parser.add_argument("--samples", default=10000, type=int)
-args = parser.parse_args()
-history = [2, 4, 3, 0, 5, 3, 2, 4]
-if args.history:
-    with open(args.history, newline="", encoding="utf-8") as stream:
-        history = [int(row["throughput"]) for row in csv.DictReader(stream)]
-if args.remaining < 1 or args.samples < 1 or not history or min(history) < 0 or max(history) == 0:
-    parser.error("Require positive remaining/samples and nonnegative history with positive observations.")
-rng = random.Random(2026)
-samples = []
-for _ in range(args.samples):
-    completed = weeks = 0
-    while completed < args.remaining:
-        completed += rng.choice(history)
-        weeks += 1
-    samples.append(weeks)
-samples.sort()
-histogram = {week: samples.count(week) for week in sorted(set(samples))}
-print(json.dumps({"basis": "user-supplied" if args.history else "synthetic",
-                  "samples": len(samples), "p50_weeks": samples[math.ceil(.50 * len(samples)) - 1],
-                  "p85_weeks": samples[math.ceil(.85 * len(samples)) - 1],
-                  "deterministic_weeks": math.ceil(args.remaining / (sum(history) / len(history))),
-                  "histogram": histogram}, indent=2))
+SYNTHETIC = [2, 4, 3, 0, 5, 3, 2, 4]
+DEFAULT_SEED = 2026
+
+
+def forecast(history, remaining=24, samples=10_000, seed=DEFAULT_SEED, basis="synthetic"):
+    if remaining < 1 or samples < 1 or not history or min(history) < 0 or max(history) == 0:
+        raise ValueError("Require positive remaining/samples and nonnegative history with positive observations.")
+    rng = random.Random(seed)
+    histogram = Counter()
+    for _ in range(samples):
+        completed = weeks = 0
+        while completed < remaining:
+            completed += rng.choice(history)
+            weeks += 1
+        histogram[weeks] += 1
+    ordered = sorted(histogram.items())
+    running = 0
+    cdf = []
+    for week, count in ordered:
+        running += count
+        cdf.append({"week": week, "probability": running / samples})
+    return {
+        "basis": basis, "history": history, "remaining": remaining, "samples": samples, "seed": seed,
+        **{f"p{p}_weeks": next(item["week"] for item in cdf if item["probability"] >= p / 100)
+           for p in (50, 70, 85, 95)},
+        "deterministic_weeks": math.ceil(remaining / (sum(history) / len(history))),
+        "histogram": dict(ordered), "cdf": cdf,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--history", help="CSV containing a throughput column, one row per week")
+    parser.add_argument("--remaining", default=24, type=int)
+    parser.add_argument("--samples", default=10_000, type=int)
+    parser.add_argument("--seed", default=DEFAULT_SEED, type=int)
+    args = parser.parse_args()
+    history = SYNTHETIC
+    if args.history:
+        with open(args.history, newline="", encoding="utf-8") as stream:
+            history = [int(row["throughput"]) for row in csv.DictReader(stream)]
+    try:
+        result = forecast(history, args.remaining, args.samples, args.seed, "user-supplied" if args.history else "synthetic")
+    except ValueError as error:
+        parser.error(str(error))
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

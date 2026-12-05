@@ -1,0 +1,27 @@
+{
+  "period": [
+    "2026-12-01",
+    "2026-12-05"
+  ],
+  "source": "real GitHub REST; Python+PDF, one sequential process per sample",
+  "samples": [
+    {
+      "run": 1,
+      "generation_seconds": 1.263,
+      "automatic_verification_seconds": 0.0005,
+      "manual_seconds": null
+    },
+    {
+      "run": 2,
+      "generation_seconds": 1.245,
+      "automatic_verification_seconds": 0.0003,
+      "manual_seconds": null
+    },
+    {
+      "run": 3,
+      "generation_seconds": 1.155,
+      "automatic_verification_seconds": 0.0006,
+      "manual_seconds": null
+    }
+  ]
+}

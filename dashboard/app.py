@@ -9,7 +9,7 @@ import streamlit as st
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from scripts.finance import forecast, monthly_plan  # noqa: E402
+from scripts.finance import monthly_plan  # noqa: E402
 
 NO_DATA = "Деректер жоқ"
 
@@ -28,15 +28,17 @@ def display(value):
     return NO_DATA if value is None else str(value)
 
 
+portfolio = json.loads((root / "project-data/portfolio.json").read_text(encoding="utf-8"))
+budget = json.loads((root / "project-data/budget.json").read_text(encoding="utf-8"))
 data = json.loads((root / "dashboard/progress.json").read_text(encoding="utf-8"))
 st.set_page_config(page_title="Спорт · Жоба барысы", layout="wide")
 st.title("Спорт · Жоба барысы")
-st.write("MVP жұмыс тармағында. Пән бойынша толық қабылдау үшін бастапқы материалдар мен нақты деректер қажет.")
+st.write("MVP негізгі main тармағында. Пән бойынша толық қабылдау үшін бастапқы материалдар мен нақты деректер қажет.")
 st.subheader("Межелер")
 st.table([{"Меже": name, "Күйі": status} for name, status in data["milestones"]])
 
 st.subheader("GitHub Issues және коммиттер")
-facts = report("status")
+facts = report("status") or json.loads((root / portfolio["sprints"][-1]["snapshot"]).read_text(encoding="utf-8"))
 if facts:
     st.write(f'{facts["start_utc"]} → {facts["end_utc_exclusive"]}')
     st.write({"Ашылған": len(facts["opened"]), "Жабылған": len(facts["closed"]), "Коммиттер": len(facts["commits"])})
@@ -61,12 +63,13 @@ else:
     st.info("Throughput, WIP, cycle time және CFD үшін Projects оқиғалары жүктелмеген.")
 
 st.subheader("Мерзім симуляциясы")
-simulation = report("schedule-simulation")
+simulation = json.loads((root / "project-data/forecast.json").read_text(encoding="utf-8"))
 st.write(f'Синтетикалық сценарий · P50 {simulation["p50_weeks"]} апта · P85 {simulation["p85_weeks"]} апта')
 st.bar_chart([{"Апта": int(week), "Саны": count} for week, count in simulation["histogram"].items()], x="Апта", y="Саны")
 
 st.subheader("DORA")
-dora = report("dora") or {}
+dora = report("dora") or portfolio["metrics"]["dora"]
+st.caption(f'Тексерген кездегі GitHub production жазбалары: {portfolio["metrics"]["dora"]["visible_production_records"]}.')
 st.table([{"Көрсеткіш": name, "Мәні": display(dora.get(key))} for name, key in [
     ("Deploy / апта", "deployments_per_week"), ("Lead time, сағат", "lead_time_hours_median"),
     ("Ақаулы deploy, %", "change_failure_rate_pct"), ("Қалпына келтіру, сағат", "time_to_restore_hours_median"),
@@ -80,7 +83,13 @@ if actual_path.is_file():
         actual[int(row["month"])] += Decimal(row["amount_kzt"])
 st.table([{"Ай": row["month"], "Жоспар": row["planned_kzt"],
            "Тіркелген нақты": display(actual.get(row["month"]))} for row in monthly_plan()])
-st.write(f'Үш жылдық болжамды TCO — {forecast()[-1]["cumulative_tco"]:,} ₸.')
+st.write(f'Үш жылдық болжамды TCO — {budget["options"]["build"]["tco"]:,} ₸.')
+
+st.subheader("WBS және Capacity")
+capacity = portfolio["capacity"]
+st.metric("Кеңейтілген жұмыс, сағ", capacity["expanded_hours"])
+st.write(f'Тиімді Capacity: {capacity["historical_total"]} сағ. Бастапқы жұмыс: {capacity["historical_work"]} сағ; резерв: {capacity["historical_reserve"]} сағ.')
+st.write(f'Кейінге кезеңдеуге ұсынылған көлем: {sum(item["hours"] for item in capacity["defer"])} сағ. Бекіту күтілуде.')
 
 st.subheader("WSJF")
 scores = []

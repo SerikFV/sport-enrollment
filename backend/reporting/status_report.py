@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 API = "https://api.github.com"
 LOCAL = timezone(timedelta(hours=5), "Asia/Qyzylorda")
 DEFAULT_REPOSITORY = "SerikFV/sport-enrollment"
-DEFAULT_BRANCH = "feat/complete-sport-platform"
+DEFAULT_BRANCH = "main"
 PLAN = json.loads(Path(__file__).with_name("plan.json").read_text(encoding="utf-8"))
 
 
