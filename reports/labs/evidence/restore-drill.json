@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-05",
+  "environment": "isolated PostgreSQL 16 Compose fixture",
+  "scope": "schema only; no data copied",
+  "source_table_count": 11,
+  "restored_table_count": 11,
+  "tables_match": true,
+  "seconds": 0.754
+}
