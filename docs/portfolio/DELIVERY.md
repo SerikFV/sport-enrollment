@@ -95,3 +95,5 @@ flowchart LR
 ## Спринт деректері
 
 Backlog → Ready → In Progress → Review → Done — GitHub портфолиосының жұмыс үлгісі. Нақты спринт нәтижелері үшін [Projects оқиғаларының журналы](METRICS.md) керек.
+
+[Эталон бойынша кеңейтілген WBS](../planning/WBS.md) · [Capacity сценарийлері](../planning/CAPACITY.md). Бұл бет бастапқы жоспарды сақтайды.

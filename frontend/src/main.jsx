@@ -104,7 +104,8 @@ function Editor({ kind, row, data, run }) {
         <option value="">Таңдаңыз</option>
         {options[field].map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
       </select> : <input name={field} required defaultValue={row?.[field] || ''}
-        type={field === 'capacity' ? 'number' : ['starts', 'ends'].includes(field) ? 'time' : 'text'} />}
+        type={field === 'capacity' ? 'number' : ['starts', 'ends'].includes(field) ? 'time' : 'text'}
+        min={field === 'capacity' ? 1 : undefined} max={field === 'capacity' ? 1000 : undefined} />}
     </label>)}
     {kind === 'groups' && <label><input type="checkbox" name="active" defaultChecked={row?.active ?? true} /> Белсенді</label>}
     <div className="actions"><button>Сақтау</button><button type="button" className="quiet" onClick={() => setOpen(false)}>Болдырмау</button></div>

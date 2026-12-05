@@ -85,3 +85,33 @@ test('coach records attendance and student sees the result on a narrow screen', 
   await expect(page.getByText(/Қатысқан 0 · Қатыспаған 1/)).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+test('administrator creates a section and group and edits its seat limit', async ({ page }) => {
+  const label = randomUUID().slice(0, 8)
+  const sport = `Сынақ секциясы ${label}`
+  const group = `Сынақ тобы ${label}`
+  await login(page, 'admin@example.test', process.env.DEMO_PASSWORD)
+  await page.getByRole('button', { name: 'Секция қосу', exact: true }).click()
+  await page.getByLabel('Атауы', { exact: true }).fill(sport)
+  await page.getByLabel('Сипаттама').fill('Уақытша Playwright дерегі')
+  await page.getByRole('button', { name: 'Сақтау', exact: true }).click()
+  await expect(page.getByRole('row', { name: new RegExp(sport) })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Топ қосу', exact: true }).click()
+  const form = page.locator('form').filter({ has: page.getByLabel('Топ атауы') })
+  await form.getByLabel('Топ атауы').fill(group)
+  await form.getByRole('combobox', { name: 'Секция', exact: true }).selectOption({ label: sport })
+  await form.getByRole('combobox', { name: 'Жаттықтырушы', exact: true }).selectOption({ label: 'Демо жаттықтырушы' })
+  const seats = form.getByRole('spinbutton', { name: 'Орын саны' })
+  await seats.fill('0')
+  expect(await seats.evaluate(el => el.validity.rangeUnderflow)).toBe(true)
+  await seats.fill('12')
+  await form.getByRole('button', { name: 'Сақтау', exact: true }).click()
+
+  const card = page.getByRole('article').filter({ hasText: group })
+  await expect(card).toContainText('12 бос орын')
+  await card.getByRole('button', { name: 'Өңдеу' }).click()
+  await card.getByRole('spinbutton', { name: 'Орын саны' }).fill('18')
+  await card.getByRole('button', { name: 'Сақтау', exact: true }).click()
+  await expect(card).toContainText('18 бос орын')
+})
