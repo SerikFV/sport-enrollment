@@ -9,6 +9,8 @@ import streamlit as st
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "backend"))
+from reporting.planning import PLAN  # noqa: E402
 from scripts.finance import monthly_plan  # noqa: E402
 
 NO_DATA = "Деректер жоқ"
@@ -87,7 +89,9 @@ st.write(f'Үш жылдық болжамды TCO — {budget["options"]["build"
 
 st.subheader("WBS және Capacity")
 capacity = portfolio["capacity"]
-st.metric("Кеңейтілген жұмыс, сағ", capacity["expanded_hours"])
+st.metric("Кеңейтілген жұмыс, сағ", PLAN["capacity"]["planned"])
+st.write(f'{len(PLAN["directions"])} бағыт · {len(PLAN["packages"])} пакет · {len(PLAN["releases"])} релиз')
+st.table([{"Бағыт": row["name"], "Сағат": row["hours"]} for row in PLAN["directions"]])
 st.write(f'Тиімді Capacity: {capacity["historical_total"]} сағ. Бастапқы жұмыс: {capacity["historical_work"]} сағ; резерв: {capacity["historical_reserve"]} сағ.')
 st.write(f'Кейінге кезеңдеуге ұсынылған көлем: {sum(item["hours"] for item in capacity["defer"])} сағ. Бекіту күтілуде.')
 

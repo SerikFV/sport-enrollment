@@ -26,6 +26,8 @@ jobs:
       SPORT_TEST_DB: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -41,7 +43,7 @@ jobs:
           ruff check .
           alembic upgrade head
           alembic check
-          pytest --junitxml=test-results.xml
+          pytest --cov=app --cov=reporting --cov-report=xml:coverage.xml --cov-report=json:coverage.json --junitxml=test-results.xml
       - name: SQLite compatibility tests
         working-directory: backend
         env:
@@ -55,7 +57,7 @@ jobs:
         run: |
           npm ci
           npm run lint
-          npm run test
+          npm run test -- --coverage --coverage.reporter=json-summary --coverage.reporter=lcov --reporter=junit --outputFile=vitest-results.xml
           npm run build
       - name: Portfolio calculation checks
         run: |
@@ -65,6 +67,22 @@ jobs:
         run: |
           pip-audit -r backend/requirements.txt
           npm --prefix frontend audit --audit-level=high
+      - name: Trivy tracked source scan
+        run: |
+          mkdir -p security-results /tmp/sport-source
+          git archive HEAD | tar -x -C /tmp/sport-source
+          docker run --rm -v /tmp/sport-source:/src:ro -v "$PWD/security-results:/out" aquasec/trivy:0.69.3 fs --db-repository ghcr.io/aquasecurity/trivy-db:2 --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json --output /out/trivy.json /src
+      - name: Gitleaks history scan
+        if: always()
+        run: |
+          mkdir -p security-results
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --report-format json --report-path /repo/security-results/gitleaks.json
+      - name: Record scanner evidence
+        if: always()
+        env:
+          SCAN_SHA: ${{ github.sha }}
+          SCAN_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python scripts/security_evidence.py security-results
       - name: Start Compose demo
         run: |
           postgres_password=$(openssl rand -hex 24)
@@ -91,6 +109,11 @@ jobs:
             backend/test-results.xml
             backend/sqlite-test-results.xml
             frontend/playwright-report/
+            frontend/vitest-results.xml
+            frontend/coverage/
+            backend/coverage.xml
+            backend/coverage.json
+            security-results/
 
   windows-local:
     runs-on: windows-latest

@@ -51,7 +51,15 @@ def test_dashboard_and_downloads_use_one_authorized_snapshot(client, monkeypatch
     assert sum(item["count"] for item in data["commit_weekly"]) == 2
     assert data["sprint"] is None
     assert data["summary"]["source"] == "python" and data["summary"]["error"]
-    assert sum(item["weight"] for item in data["plan"]["directions"]) == 100
+    from reporting.planning import portfolio
+    plan = client.get(URL + "/plan", headers=admin).json()
+    assert plan == data["plan"]
+    assert len(plan["directions"]) == len(portfolio["directions"]) == 8
+    assert len(plan["packages"]) == len(portfolio["wbs"]) == 24
+    assert plan["capacity"]["planned"] == sum(row["hours"] for row in portfolio["wbs"]) == 161
+    assert plan["capacity"]["available"] == 119 and plan["capacity"]["gap"] == 42
+    assert len(plan["releases"]) == 3 and not plan["capacity"]["accepted"]
+    assert data["risk_counts"] == {"risk": 0, "blocked": 1}
     route = f'{URL}/{data.pop("id")}'
     assert client.get(f"{route}/pdf", headers=student).status_code == 403
     assert client.get(f"{route}/json", headers=admin).json() == data
@@ -114,3 +122,20 @@ def test_projects_uses_only_configured_iteration_and_repository(monkeypatch):
     }}})
     result = projects.sprint(repo, "test-token")
     assert (result["planned"], result["completed"], result["remaining"], result["percent"]) == (2, 1, 1, 50)
+
+
+def test_risk_counts_ignore_closed_and_unlabelled_issues(monkeypatch):
+    def source(resource, params, token):
+        if resource.endswith('/commits'):
+            return []
+        base = github_fixture(resource, params, token)[0]
+        return [
+            {**base, 'number': 10, 'labels': [{'name': 'Risk'}]},
+            {**base, 'number': 11, 'state': 'closed', 'labels': [{'name': 'Risk'}]},
+            {**base, 'number': 12, 'labels': []},
+            {**base, 'number': 13, 'labels': [{'name': 'Risk'}, {'name': 'Blocked'}]},
+        ]
+    monkeypatch.setattr(status_report, 'collect', source)
+    report = status_report.facts(status_report.DEFAULT_REPOSITORY, 'main', END + timedelta(days=1), None, START)
+    assert report['risk_flags'] == [10, 13]
+    assert report['risk_counts'] == {'risk': 2, 'blocked': 1}

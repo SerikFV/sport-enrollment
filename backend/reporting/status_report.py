@@ -9,11 +9,12 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from .planning import PLAN
+
 API = "https://api.github.com"
 LOCAL = timezone(timedelta(hours=5), "Asia/Qyzylorda")
 DEFAULT_REPOSITORY = "SerikFV/sport-enrollment"
 DEFAULT_BRANCH = "main"
-PLAN = json.loads(Path(__file__).with_name("plan.json").read_text(encoding="utf-8"))
 
 
 def validate_target(repository, branch):
@@ -109,11 +110,13 @@ def facts(repository, branch, period_end, token, period_start=None):
         "kpi": {"closed": sum(row["state"] == "closed" for row in issue_details),
                 "open": sum(row["state"] == "open" for row in issue_details),
                 "commits": len(commits), "risks": len(risks)},
+        "risk_counts": {label: sum(label in [value.casefold() for value in row["labels"]] for row in risks)
+                        for label in ("risk", "blocked")},
         "issue_activity": {"opened": len(opened), "closed": len(closed)},
         "commit_daily": daily,
         "commit_weekly": [{"date": week.isoformat(), "count": count} for week, count in sorted(weekly_counts.items())],
         "sources": {"issues": f"{base}/issues", "commits": f"{base}/commits/{branch}",
-                    "plan": f"{base}/blob/e31107d/docs/portfolio/DELIVERY.md"},
+                    "plan": f"{base}/blob/{branch}/project-data/portfolio.json"},
         "plan": PLAN,
     }
 

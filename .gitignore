@@ -9,3 +9,7 @@ playwright-report/
 test-results/
 
 .sport-local/
+
+.coverage
+coverage/
+security-results/

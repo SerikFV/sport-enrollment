@@ -64,6 +64,17 @@ def validate():
         (f"1.{i}", str(package_total(v for k, v in packages.items() if k.startswith(f"1.{i}."))))
         for i in range(1, 9)], "WBS direction totals differ")
 
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    from reporting.planning import PLAN
+    require(len(PLAN["directions"]) == 8 and len(PLAN["packages"]) == 24, "API plan differs from portfolio")
+    require(sum(row["hours"] for row in PLAN["directions"]) == 161, "Direction hours mismatch")
+    require(PLAN["capacity"]["gap"] == 42 and PLAN["capacity"]["available"] == 119, "Dashboard capacity mismatch")
+    for row in data["wbs"]:
+        require(row["deferred_hours"] == deferred_hours.get(row["id"], 0), "WBS deferral mismatch")
+        require(row["actual_hours"] is None and row["timesheet_available"] is False, "Unverified actual effort")
+        require(all((ROOT / path).exists() for path in row["test_evidence"]), "Missing package evidence")
+    require(not {"1.5.2", "1.5.3"}.intersection(deferred_hours), "Implemented reports were deferred")
     tests = data["tests"]
     require(all((ROOT / path).is_file() for path in tests.values()), "Missing test evidence path")
     backlog = data["backlog"]

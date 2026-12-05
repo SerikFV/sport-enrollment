@@ -22,23 +22,24 @@ export function period(days) {
 
 function Planning({ plan }) {
   if (!plan) return null
-  const total = plan.directions.reduce((sum, item) => sum + item.weight, 0)
+  const total = plan.directions.reduce((sum, item) => sum + item.hours, 0)
   const packages = plan.directions.reduce((sum, item) => sum + item.packages.length, 0)
   return <section className="panel report-panel">
     <h2>WBS және релиз жоспары</h2>
-    <p className="muted">{plan.directions.length} бағыт · {packages} жұмыс пакеті · {total}% жоспар құрылымы</p>
+    <p className="muted">{plan.directions.length} бағыт · {packages} жұмыс пакеті · {total} сағат толық жоспар</p>
+    <p>Кейінге қалдыру ұсынысы: {plan.capacity.gap} сағ · {plan.capacity.accepted ? 'Бекітілген' : 'Бекіту күтілуде'}</p>
     <div className="report-plan">
       <div>
         <h3>WBS үлестері</h3>
         {plan.directions.map(item => <details key={item.name}>
-          <summary>{item.name} <strong>{item.weight}%</strong></summary>
+          <summary>{item.name} <strong>{item.hours} сағ</strong></summary>
           <ul>{item.packages.map(name => <li key={name}>{name}</li>)}</ul>
         </details>)}
       </div>
       <div>
         <h3>Релиздер</h3>
         <ol className="release-list">{plan.releases.map(item => <li key={item.id}>
-          <strong>{item.id} · {item.name}</strong><br />{item.weeks} апта · {item.milestone}
+          <strong>{item.id} · {item.name}</strong><br />{item.weeks || item.window} апта · {item.milestone || item.name}
         </li>)}</ol>
       </div>
       <div>
@@ -46,10 +47,11 @@ function Planning({ plan }) {
         <dl className="report-values">
           <dt>Тиімді Capacity</dt><dd>{plan.capacity.available} сағ</dd>
           <dt>Жоспарланған жұмыс</dt><dd>{plan.capacity.planned} сағ</dd>
-          <dt>Резерв</dt><dd>{plan.capacity.reserve} сағ</dd>
+          <dt>Тапшылық</dt><dd>{plan.capacity.gap} сағ</dd>
         </dl>
       </div>
     </div>
+    <details><summary>Тарихи жоспар</summary><p>6 бағыт · 18 пакет · 110 сағ жұмыс · 119 сағ Capacity · 9 сағ резерв</p></details>
   </section>
 }
 

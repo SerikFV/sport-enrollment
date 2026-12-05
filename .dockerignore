@@ -1,0 +1,14 @@
+**
+!backend/
+!backend/**
+!project-data/
+!project-data/portfolio.json
+**/.venv
+**/.sport-local
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.coverage
+**/*test-results.xml
+**/coverage.json
+**/coverage.xml
