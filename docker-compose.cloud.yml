@@ -2,6 +2,10 @@ services:
   backend:
     build:
       secrets: [build_ca]
+    environment:
+      SSL_CERT_FILE: /run/codex-ca/ca-certificates.crt
+    volumes:
+      - /etc/ssl/certs/ca-certificates.crt:/run/codex-ca/ca-certificates.crt:ro
   frontend:
     build:
       secrets: [build_ca]

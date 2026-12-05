@@ -202,8 +202,8 @@ API маршруттарының префиксі — `/api`. Модельдер
 | 1.4.2 | Қабылдау/бас тарту, соңғы орын | `PATCH /enrollments/{key}`, PostgreSQL row lock | Өтінішті шешу пішіні | [өтініш](../../../backend/tests/test_enrollment.py), Enrollment E2E | Бас тарту, қайталама шешім, қатар қабылдау API-де; қабылдау браузерде |
 | 1.4.3 | Өз топтары, кесте, қатысу тарихы және бөтен топ | `GET /groups`, `GET /schedules`, `PUT/GET /attendance`, `Schedule`, `Attendance` | «Топтарым», «Кесте», «Қатысу» | [операциялар](../../../backend/tests/test_operations.py), Enrollment E2E | Бөтен топқа 403, тарих және кесте API-де; қатысу браузерде |
 | 1.5.1 | Хабарламалар, қатысу статистикасы | `GET /notifications`, `GET /attendance/stats`, `Notification` | «Хабарламалар», «Қатысуым» | [операциялар](../../../backend/tests/test_operations.py), Enrollment E2E | Тексерілді |
-| 1.5.2 | Dashboard, кезең, KPI, API қатесі, AI fallback | `GET /admin/project-reports`, [reporting/](../../../backend/reporting) | «Жобалық есептер» | [API](../../../backend/tests/test_project_reports.py), [браузер](../../../frontend/e2e/project-reports.spec.js) | GitHub fixture арқылы, шынайы GitHub/Ollama қолжетімділігі бөлек |
-| 1.5.3 | PDF/Excel/JSON | `GET /admin/project-reports/{id}/{kind}`, [exports.py](../../../backend/reporting/exports.py) | Үш жүктеу батырмасы | [API](../../../backend/tests/test_project_reports.py), [браузер](../../../frontend/e2e/project-reports.spec.js) | PDF/Excel/JSON мазмұны API-де; JSON жүктеу браузерде |
+| 1.5.2 | Dashboard, кезең, KPI, API қатесі, AI fallback | `GET /admin/project-reports`, [reporting/](../../../backend/reporting) | «Жобалық есептер» | [API](../../../backend/tests/test_project_reports.py), [браузер](../../../frontend/e2e/project-reports.spec.js) | Fixture және нақты GitHub REST тексерілді; Ollama мен Projects итерациясы күтілуде |
+| 1.5.3 | PDF/Excel/JSON | `GET /admin/project-reports/{id}/{kind}`, [exports.py](../../../backend/reporting/exports.py) | Үш жүктеу батырмасы | [API](../../../backend/tests/test_project_reports.py), [браузер](../../../frontend/e2e/project-reports.spec.js) | Fixture және нақты GitHub есебінен үш экспорт API-де; JSON жүктеу браузерде |
 | 1.6.2 | Compose, health, қауіпсіздік | `GET /health`, [Compose](../../../docker-compose.yml) | Сайттың іске қосылуы | CI және жергілікті health сұрауы | Жергілікті және CI дәлелі, сыртқы стенд бөлек |
 | 1.7–1.8 | Кафедра дерегін импорттау, оқыту, тапсыру | [Миграция рәсімі](../../planning/DATA_MIGRATION.md) | [Оқыту жоспары](../../planning/TRAINING.md) | [UAT](../../testing/UAT_PROTOCOL.md) | Дерек жиыны мен сыртқы қабылдау күтілуде |
 
@@ -229,8 +229,14 @@ GitHub API мен Ollama үшін тесттік жауаптар пайдала
 - Chromium/Playwright: **6 өтті, 0 құлады**. Қосылған әкімші сценарийі секция ашуды, топ ашуды, 0 мәніне шектеуді және 12→18 орынның сақталуын тексереді. Алғашқы тексерісте алдыңғы Compose образында 0-ге арналған браузер атрибуты болмады (5 өтті, 1 құлады); образ жаңа өзгеріспен қайта жиналып, толық suite өтті.
 - Portfolio есептеулері: **4 өтті, 0 құлады**; Ruff және жергілікті Compose `/api/health` сәтті.
 
+[GitHub Actions run 47538927736](https://github.com/SerikFV/sport-enrollment/actions/runs/47538927736) — WBS пен топ редакторы өзгерген `bece0ed` коммитінің нәтижесі, **Success**. Windows smoke, Compose және Playwright job өтті.
+
+## Нақты GitHub Dashboard · 2026-12-05
+
+Тікелей GitHub REST сұрауы өтті. Контейнердегі TLS сұрауы бастапқыда сенім тізбегінен құлады. Бұлттық Compose-та backend-ке сенімді CA жинағын тек оқылатын режимде тіркеген соң, 29 қараша – 5 желтоқсан аралығында 10 ашық Issue, 0 жабық Issue, 3 commit және 0 ашық Risk/Blocked алынды. Бұл сол сәттегі өлшем. Браузер KPI және графикті көрсетті, API нақты есептен PDF/Excel/JSON берді. Ollama қолжетімсіз кезде Python қорытындысы қолданылды. Нақты Ollama жауабы және Projects итерациясы әлі тексерілмеген.
+
 ## 15. Қорытынды және ашық жұмыстар
 
-161 сағаттық жоспар 119 сағатқа сыймайды: 42 сағат жетіспейді. Қосымша уақытты бекіту немесе scope-ты кезеңдеу қажет. Сыртқы бастапқы деректер, көшіру хаттамасы, жүйемен жұмыс істеген кафедра өкілі, оқыту және UAT қолы күтілуде. GitHub/Ollama-ның шынайы оң жауабы бұл ортада расталмады. [Миграция](../../planning/DATA_MIGRATION.md) · [Оқыту](../../planning/TRAINING.md) · [Қорғау дәлелдері](../../audit/DEFENSE_EVIDENCE.md).
+161 сағаттық жоспар 119 сағатқа сыймайды: 42 сағат жетіспейді. Қосымша уақытты бекіту немесе scope-ты кезеңдеу қажет. Сыртқы бастапқы деректер, көшіру хаттамасы, жүйемен жұмыс істеген кафедра өкілі, оқыту және UAT қолы күтілуде. Нақты GitHub REST пен экспорт тексерілді. Ollama жауабы мен Projects итерациясы әлі расталмады. [Миграция](../../planning/DATA_MIGRATION.md) · [Оқыту](../../planning/TRAINING.md) · [Қорғау дәлелдері](../../audit/DEFENSE_EVIDENCE.md).
 
 Өзіндік тексеру: 24 пакеттің барлығында бағалау бар; бағыт пен релиз сомасы 161; бес сөздік жолы бар; D1–D5 иесі мен жоспарлы аптасы көрсетілген; әр RACI жолында бір A бар; автоматты сынақ нәтижелері тіркелген. Нақты сыртқы растау бөлек белгіленді.

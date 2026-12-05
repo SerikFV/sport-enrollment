@@ -17,7 +17,7 @@ docker compose up --build --wait
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 
-Веб қолданба порт 8080, Swagger — `/docs`, OpenAPI JSON — `/openapi.json`. Backend старт кезінде Alembic миграциясын жүргізеді. Жергілікті сенімді CA қолданатын осы бұлтта `docker compose -f docker-compose.yml -f docker-compose.cloud.yml up --build --wait` пайдаланыңыз. CA BuildKit secret арқылы беріледі.
+Веб қолданба порт 8080, Swagger — `/docs`, OpenAPI JSON — `/openapi.json`. Backend старт кезінде Alembic миграциясын жүргізеді. Жергілікті сенімді CA қолданатын осы бұлтта `docker compose -f docker-compose.yml -f docker-compose.cloud.yml up --build --wait` пайдаланыңыз. CA жинағы build кезінде BuildKit secret арқылы, backend іске қосылғанда тек оқылатын mount арқылы беріледі.
 
 Демо тек оқшауланған сынақ ортасына:
 
