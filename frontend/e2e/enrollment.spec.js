@@ -68,8 +68,10 @@ test('coach records attendance and student sees the result on a narrow screen', 
   const demoPassword = process.env.DEMO_PASSWORD
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/')
+  const loginField = page.getByLabel('Логин немесе email')
+  await expect(loginField).toBeVisible()
   await page.keyboard.press('Tab')
-  await expect(page.getByLabel('Логин немесе email')).toBeFocused()
+  await expect(loginField).toBeFocused()
   await login(page, 'coach@example.test', demoPassword)
   await expect(page.getByRole('heading', { name: 'Топтарым' })).toBeVisible()
   await page.getByRole('button', { name: 'Қатысу', exact: true }).click()

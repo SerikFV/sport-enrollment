@@ -1,0 +1,11 @@
+{
+  "run": 47543148479,
+  "event": "workflow_dispatch",
+  "branch": "main",
+  "result": "success",
+  "artifact": {
+    "name": "weekly-status",
+    "bytes": 28650,
+    "expired": false
+  }
+}
