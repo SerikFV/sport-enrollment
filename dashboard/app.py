@@ -40,7 +40,7 @@ st.subheader("Межелер")
 st.table([{"Меже": name, "Күйі": status} for name, status in data["milestones"]])
 
 st.subheader("GitHub Issues және коммиттер")
-facts = report("status") or json.loads((root / portfolio["sprints"][-1]["snapshot"]).read_text(encoding="utf-8"))
+facts = report("status") or json.loads((root / "reports/labs/evidence/current-status.json").read_text(encoding="utf-8"))
 if facts:
     st.write(f'{facts["start_utc"]} → {facts["end_utc_exclusive"]}')
     st.write({"Ашылған": len(facts["opened"]), "Жабылған": len(facts["closed"]), "Коммиттер": len(facts["commits"])})
@@ -105,6 +105,8 @@ for item in csv_rows(root / "dashboard/wsjf.csv"):
 st.table(sorted(scores, key=lambda row: row["WSJF"], reverse=True))
 
 st.subheader("Тәуекелдер")
+st.write(facts["risk_counts"])
+st.dataframe(facts["risks"], hide_index=True)
 st.table([{"ID": key, "Қауіп": risk, "Жауап": action} for key, risk, action in data["risks"]])
 st.subheader("Тәуелділіктер")
 for item in data["dependencies"]:

@@ -51,7 +51,7 @@ function Planning({ plan }) {
         </dl>
       </div>
     </div>
-    <details><summary>Тарихи жоспар</summary><p>6 бағыт · 18 пакет · 110 сағ жұмыс · 119 сағ Capacity · 9 сағ резерв</p></details>
+    <details><summary>Тарихи жоспар</summary><p>{plan.historical.directions.length} бағыт · {plan.historical.directions.reduce((sum, row) => sum + row.packages.length, 0)} пакет · {plan.historical.capacity.planned} сағ жұмыс · {plan.historical.capacity.available} сағ Capacity · {plan.historical.capacity.reserve} сағ резерв</p></details>
   </section>
 }
 
@@ -116,9 +116,10 @@ function Sprint({ sprint }) {
   </section>
 }
 
-function Risks({ risks }) {
+function Risks({ risks, counts }) {
   return <section className="panel report-panel">
     <h2>Ашық тәуекелдер</h2>
+    {counts && <p>Risk: {counts.risk} · Blocked: {counts.blocked}</p>}
     {risks.length === 0 ? <p className="muted">Ашық Risk/Blocked мәселелері жоқ.</p> :
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Тәуекелдер кестесі">
         <table><thead><tr>{['№', 'Атауы', 'Белгі', 'Күйі', 'Соңғы өзгеріс', 'Сілтеме'].map(label => <th key={label}>{label}</th>)}</tr></thead>
@@ -217,7 +218,7 @@ export default function ProjectReports({ token }) {
       {exportError && <p role="alert" className="error">{exportError}</p>}
       <Charts report={report} />
       <Sprint sprint={report.sprint} />
-      <Risks risks={report.risks} />
+      <Risks risks={report.risks} counts={report.risk_counts} />
       <section className="panel report-panel">
         <h2>Қорытынды</h2>
         <p className="muted">{report.summary.source === 'ollama' ? 'Ollama · Python тексерген' : 'Python стандартты есебі'}</p>

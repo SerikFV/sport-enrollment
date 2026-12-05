@@ -1,4 +1,6 @@
-# Shop-Inventory және оқытушы эталонын талдау
+# Тарихи нұсқа · Shop-Inventory және оқытушы эталонын талдау
+
+Бұл материал бұрынғы тексерістің snapshot-ы. Ағымдағы нәтижелер [портфолио индексінде](../portfolio/LAB_PORTFOLIO.md) көрсетілген.
 
 Құрылым үлгісі ретінде [Shop-Inventory main](https://github.com/ToilybayAmina/shop-inventory/tree/55e3ad84d68fb1b6d87dc69d0acfc7ba859b65a0) snapshot-ы қаралды. 48 tracked файл: талаптар, stakeholder материалдары, planning диаграммалары, спринт/CFD, RAID/STRIDE, бюджет/SLO, deployment, тест/UAT және инцидент құжаттары. Пайдалы жағы — артефактты тақырып бойынша табу, DoR/DoD бөлу және release/rollback нұсқаулығы.
 

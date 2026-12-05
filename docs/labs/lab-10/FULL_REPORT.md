@@ -59,3 +59,5 @@ Deploy оқиғаларын тіркеу басталғанда DORA қайта 
 [Пакеттер мен ұсыныс](../../planning/IMPLEMENTATION_STATUS.md) · [Ортақ модель](../../../project-data/portfolio.json) · [Тексеру нәтижелері](../../testing/TEST_RESULTS.md).
 
 Trivy 0.69.3 және Gitleaks 8.28.0 CI-де міндетті. Таза қорытынды тек нақты коммитке қатысты scan артефактымен расталады. [Скан қорытындысы](../../../reports/labs/evidence/security-scans.json).
+
+Соңғы расталған scan коммиті d554c69. Trivy 0.69.3 HIGH/CRITICAL табылымы 0, Gitleaks 8.28.0 құпия табылымы 0. Сол коммитке жергілікті қайта скан нәтижелері сақталды. CI қадамдарының success мәртебесі API арқылы расталды, CI архивін осы ортаға жүктеу 403 қайтарды. [CI](https://github.com/SerikFV/sport-enrollment/actions/runs/47554138624) · [Trivy JSON](../../../reports/labs/evidence/trivy.json) · [Gitleaks JSON](../../../reports/labs/evidence/gitleaks.json).

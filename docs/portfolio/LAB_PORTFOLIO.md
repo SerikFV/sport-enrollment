@@ -23,3 +23,6 @@
 | 15 | [Есеп](../labs/lab-15/FULL_REPORT.md) | [Word](../../reports/labs/Файзуллаев_С_ЗЖ_15.docx) | Қорғаудың нақты өтуі |
 
 [Бірыңғай модель](../../project-data/portfolio.json) · [Сәйкестік скрипті](../../scripts/validate_portfolio.py) · [Тест нәтижелері](../testing/TEST_RESULTS.md).
+
+
+Соңғы GitHub snapshot — 9 жабық, 4 ашық Issue, 3 ашық Risk және 2 Blocked. Бұл 2026-12-05 күнгі өлшем. №9 топ бойынша қатысу жинағы, №11 нақты дерек импорты, №12 кафедра UAT және №13 қалпына келтіру уақытын бақылау ашық.

@@ -1,20 +1,26 @@
-{
-  "target": "tracked files from main 4e9d359",
-  "version": "0.69.3",
-  "targets": [
-    {
-      "type": "pip",
-      "count": 0
-    },
-    {
-      "type": "npm",
-      "count": 0
-    }
-  ],
-  "gitleaks": {
+[
+  {
+    "tool": "Trivy",
+    "version": "0.69.3",
+    "date": "2026-12-05T18:34:35.221885+00:00",
+    "commit_sha": "d554c69f9e29dde30aeb2eafd7d9b725e678e355",
+    "scope": "tracked dependency manifests; HIGH,CRITICAL",
+    "finding_count": 0,
+    "severity": "HIGH/CRITICAL",
+    "result": "pass",
+    "workflow_run_url": "https://github.com/SerikFV/sport-enrollment/actions/runs/47554138624",
+    "provenance": "Local repeat of scanned commit; CI step success verified via security-workflow.json. CI archive download returned 403."
+  },
+  {
+    "tool": "Gitleaks",
     "version": "8.28.0",
-    "scanned_commits": 29,
-    "findings": 0,
-    "redacted": true
+    "date": "2026-12-05T18:34:35.221898+00:00",
+    "commit_sha": "d554c69f9e29dde30aeb2eafd7d9b725e678e355",
+    "scope": "full Git history; redacted",
+    "finding_count": 0,
+    "severity": "secret",
+    "result": "pass",
+    "workflow_run_url": "https://github.com/SerikFV/sport-enrollment/actions/runs/47554138624",
+    "provenance": "Local repeat of scanned commit; CI step success verified via security-workflow.json. CI archive download returned 403."
   }
-}
+]

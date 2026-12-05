@@ -1153,11 +1153,16 @@
       ]
     },
     "test_run": {
-      "backend_postgresql": 13,
-      "backend_sqlite": 13,
+      "backend_postgresql": 14,
+      "backend_sqlite": 14,
       "frontend_unit": 2,
       "playwright": 6,
-      "reporting": 4
+      "reporting": 4,
+      "unique_tests": 26,
+      "executions": 40,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "reports/labs/evidence/verification-current.json"
     },
     "ai": {
       "source": "reports/ai-evals/baseline-task2.json",

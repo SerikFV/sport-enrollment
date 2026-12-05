@@ -124,6 +124,25 @@ def validate():
         for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
             if "://" not in link and not link.startswith("#"):
                 require((path.parent / link.split("#")[0]).exists(), f"{path.relative_to(ROOT)}: missing {link}")
+    issues = read("reports/labs/evidence/issues-current.json")
+    current = read("reports/labs/evidence/current-status.json")
+    opened = [row for row in issues if row["state"] == "OPEN"]
+    risks = [row for row in opened if any(label["name"].casefold() in ("risk", "blocked") for label in row["labels"])]
+    require(current["kpi"]["open"] == len(opened), "Issue snapshot open count differs")
+    require(current["kpi"]["closed"] == len(issues) - len(opened), "Issue snapshot closed count differs")
+    require(set(current["risk_flags"]) == {row["number"] for row in risks}, "Risk labels and snapshot differ")
+    raw_trivy = read("reports/labs/evidence/trivy.json")
+    require(not any(row.get("Vulnerabilities") for row in raw_trivy.get("Results", [])), "Trivy raw findings")
+    require(read("reports/labs/evidence/gitleaks.json") == [], "Gitleaks raw findings")
+    jobs = read("reports/labs/evidence/security-workflow.json")["jobs"]
+    steps = {step["name"]: step["conclusion"] for job in jobs for step in job["steps"]}
+    require(all(steps.get(name) == "success" for name in
+                ("Trivy tracked source scan", "Gitleaks history scan", "Record scanner evidence")),
+            "Scanner workflow step did not pass")
+    for row in read("reports/labs/evidence/security-scans.json"):
+        require(row["result"] == "pass" and row["finding_count"] == 0, "Scanner has unresolved findings")
+        require(len(row["commit_sha"]) == 40 and row["workflow_run_url"].startswith("https://github.com/"),
+                "Missing scanner provenance")
     for i in range(1, 16):
         source = ROOT / f"docs/labs/lab-{i:02}/FULL_REPORT.md"
         require(source.is_file() and source.read_text(encoding="utf-8").count("\n## ") >= 4, f"Lab {i}: report incomplete")
@@ -132,6 +151,9 @@ def validate():
             require(b"Times New Roman" in word.read("word/styles.xml") and b'w:val="28"' in word.read("word/styles.xml"),
                     f"Lab {i}: Word typography")
             require(b"<w:tbl>" in word.read("word/document.xml"), f"Lab {i}: missing Word table")
+            xml = word.read("word/document.xml").decode("utf-8")
+            require("8 бағыт" in xml and "24 пакет" in xml and "161" in xml and "119" in xml and "42" in xml,
+                    f"Lab {i}: current figures missing from Word")
 
 
 if __name__ == "__main__":

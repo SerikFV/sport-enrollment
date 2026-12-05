@@ -35,3 +35,7 @@ Backend 14 бірегей тест, PostgreSQL және SQLite екі ортас
 SQLite backend coverage (app + reporting, statement) 86,99%. Vitest frontend statement coverage 21,98%, branch coverage 15,02%. Бұл frontend компоненттік тест coverage-ы, Playwright қамтуы оған қосылмаған. CI XML/JSON/LCOV және JUnit артефакттарын сақтайды.
 
 WBS API арқылы 8 бағыт, 24 пакет, 161 сағат, 119 сағат және 42 сағат тапшылық қайтарылады. React Playwright осы сандарды браузерде тексереді. API risk_count тестінде ашық Risk/Blocked, жабылған Risk және белгісіз Issue бөлек тексерілді.
+
+Сәйкестік түзетуінің жергілікті нәтижесі: PostgreSQL 14/14, SQLite 14/14, Vitest 2/2, Playwright 6/6, portfolio calculation 4/4. Барлығы 40 passed execution, 0 failed, 0 skipped, 26 бірегей тексеріс. Streamlit AppTest өтті. Нақты GitHub API 9 жабық / 4 ашық / 3 Risk / 2 Blocked қайтарды, PDF/Excel/JSON экспорттарының сигнатурасы тексерілді. Алғашқы браузер тексерісіндегі ескі 6 бағыт күтімі түзетілген соң толық қайталау өтті.
+
+[Сәйкестік түзетуінің толық CI-ы](https://github.com/SerikFV/sport-enrollment/actions/runs/47554138624) өтті. [Жаңа апталық есеп](https://github.com/SerikFV/sport-enrollment/actions/runs/47554169950) қолмен main тармағында орындалды. Cron дүйсенбі 04:00 UTC, яғни 09:00 Asia/Qyzylorda. Келесі нақты scheduled run-ды тексеру ашық.
